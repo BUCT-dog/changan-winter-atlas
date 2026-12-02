@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#faf3e3">
+<title>长安慢游 · 你们的西安旅行地图</title>
+<style>* { box-sizing: border-box }
+:root { --paper:#faf3e3; --ink:#353b2e; --muted:#656655; --line:#d7c9ad; --green:#3d5945; --accent:#b65070; --title:"STKaiti","KaiTi","Kaiti SC","Songti SC",serif; --sans:"HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif }
+html,body { margin:0;height:100%; background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans); }
+body { display:grid; grid-template-rows:66px minmax(0,1fr) 83px; min-height:390px; overflow:hidden }
+button,input,textarea,select { font:inherit }
+button { color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent }
+button:disabled { cursor:default; opacity:.45 }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid #b94f78; outline-offset:3px }
+a { color:#474c7d; text-underline-offset:3px }
+[hidden] { display:none!important }
+.icon { display:block; width:22px; height:22px; flex:none; }
+.skip { position:fixed; top:-100px; left:10px; z-index:10; background:var(--paper);padding:8px }
+.skip:focus { top:8px }
+.topbar { position:relative; z-index:3; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; padding:0 clamp(16px,3vw,45px); border-bottom:1px solid #c8b89a; box-shadow:0 2px 5px #6d523218; background:#fff7e8 }
+.brand { justify-self:start; display:flex; align-items:center; gap:10px; padding:0; background:none;border:0; white-space:nowrap; font:700 28px/1 var(--title); letter-spacing:.04em; }
+.brand-icon { display:grid; place-items:center; border-radius:48% 46% 46% 28%; width:35px;height:35px;background:#eac1ad;color:#754531; border:1px solid #a46750; transform:rotate(-7deg) }
+.brand-icon canvas { transform:rotate(7deg) }
+.trip-range { font-size:13px;color:#66624e;white-space:nowrap; letter-spacing:.13em }
+.trip-range span { padding:0 10px }
+.tools { display:flex; justify-self:end; gap:8px; align-items:center; }
+.plain,.money,.map-controls button,.replay button { display:grid; place-items:center; border:1px solid #ccbea0; background:#fff9ed; color:#48503d; border-radius:10px; min-width:42px; min-height:42px; transition:background .18s,transform .18s; }
+.plain:hover,.money:hover,.map-controls button:hover,.replay button:hover { background:#f0dec0; transform:translateY(-1px) }
+.money { display:flex; gap:6px; padding:0 12px; background:#efe5ce;border-color:#c2b08a; box-shadow:0 2px #d7c09b }
+.money strong { font-size:15px; font-variant-numeric:tabular-nums; white-space:nowrap }
+#app { min-height:0; }
+.map { position:relative; isolation:isolate; height:100%; overflow:hidden; overflow:clip; background:radial-gradient(ellipse at 52% 46%,#f3eccf 0%,#e6edce 68%,#e0e9c9 100%); cursor:grab; touch-action:none; user-select:none }
+.map.dragging { cursor:grabbing }
+.world { position:absolute; inset:0 auto auto 0; width:1280px; height:790px; transform-origin:top left; will-change:transform; }
+.world>.pins,.world>canvas { position:absolute; inset:0; width:100%; height:100%; }
+.world>canvas { pointer-events:none }
+#art { mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent) }
+.pins { pointer-events:none }
+.pin { position:absolute; z-index:2; display:flex; white-space:nowrap; align-items:center; gap:4px; padding:3px 8px 3px 5px; border:1.3px solid var(--pin); color:var(--pin); background:#fff8e9; border-radius:10px; pointer-events:auto; transform:translate(-50%,-50%) scale(var(--inv-scale,1)); font:700 13px/1.35 var(--sans); box-shadow:0 2px #45372222; transition:opacity .18s,box-shadow .18s; min-height:25px }
+.pin .icon { width:16px;height:16px }
+.pin.is-route { z-index:3; background:var(--pin); color:#fffdf4; box-shadow:0 0 0 2px #fffbeb,0 3px 7px #4f3d4250; }
+.pin.is-touched,.pin:hover,.pin:focus-visible { z-index:5; box-shadow:0 0 0 3px #fff8de,0 3px 11px #48322f82; }
+.pin.is-visited:after { content:"✓"; margin-left:2px; }
+.pin.is-filtered { opacity:.21 }
+.pin.pin-home { z-index:6; font-size:15px; border-width:1.8px; padding:5px 9px 5px 7px }
+.pin.pin-home .icon { width:18px;height:18px }
+.map-title { position:absolute; top:18px;left:24px;z-index:2; background:#fff8e9eb; border:1px solid #d1c19d; font:700 18px/1.2 var(--title); border-radius:9px; padding:8px 10px; box-shadow:0 2px 0 #7e684114; pointer-events:none }
+.map-title span { font-size:14px }
+.legend { position:absolute; z-index:5; left:24px; top:64px; display:flex; gap:4px; flex-wrap:wrap; max-width:195px; background:#fff8e9ee; padding:5px; border:1px solid #d4c7a6; border-radius:10px; box-shadow:0 3px 0 #6e5f4011; cursor:default }
+.legend button { display:flex; min-height:28px; gap:4px; align-items:center; background:transparent; border:1px solid transparent; border-radius:6px; padding:2px 4px; color:#4b5144; font-size:12px; white-space:nowrap; }
+.legend button:hover,.legend button[aria-pressed="true"] { background:#f3e6cc; border-color:#d3bf9b }
+.legend .dot { background:var(--cat); width:8px;height:8px;border-radius:50%; }
+.map-controls { position:absolute; z-index:5; right:22px; top:23px; display:grid; gap:6px }
+.map-controls button { box-shadow:0 2px #92815a2a; min-width:40px;min-height:40px; }
+.map-note { position:absolute; bottom:13px;right:20px;z-index:2; padding:1px 5px; color:#4d674b; background:#f9f4decd; border-radius:4px; font-size:10px; pointer-events:none }
+.canvas-shade { position:absolute; z-index:1; pointer-events:none; inset:0; box-shadow:inset 0 0 40px #68634614; }
+.day-card { position:absolute; z-index:6; left:24px; bottom:18px; text-align:left; display:grid; grid-template-columns:minmax(0,1fr) 38px; align-items:center; gap:0 9px; width:min(344px,calc(100% - 48px)); padding:11px 13px 10px 15px; border:1px solid #aa9874; border-left:4px solid var(--accent); border-radius:13px; background:#fff8e9; box-shadow:0 4px 0 #9d8c6868,0 7px 18px #54463221; transition:transform .18s; cursor:pointer; }
+.day-card:hover { transform:translateY(-3px) }
+.day-card>span { grid-column:1; color:#7d4d59; font-size:12px;font-weight:700; }
+.day-card>strong { grid-column:1; font:700 clamp(19px,2.5vw,25px)/1.17 var(--title); margin:2px 0 3px; }
+.day-card>small { grid-column:1; color:#655b4b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
+.day-card>i { grid-column:2;grid-row:1/4; border-radius:50%; background:#ecdabc; display:grid;place-items:center;width:35px;height:35px;color:#6a4c3b; }
+.traveler { display:grid; place-items:center; pointer-events:none; z-index:4; position:absolute; top:0;left:0; border:2px solid #fff8e5; background:#af466c; border-radius:50%; color:#fffbe9; width:30px;height:30px; box-shadow:0 0 0 4px #bd718e44,0 3px 4px #52352f55; opacity:0; transition:opacity .2s; }
+.traveler.visible { opacity:1 }
+.traveler .icon { width:17px;height:17px }
+.replay { position:absolute; z-index:6; left:24px; bottom:18px; display:flex; align-items:center; gap:5px; width:min(468px,calc(100% - 48px)); padding:7px; border:1px solid #aa9874; border-radius:12px; background:#fffaeb; box-shadow:0 4px 0 #9d8c6870; cursor:default; }
+.replay button { min-width:36px;min-height:38px; }
+.replay button .icon { width:18px;height:18px }
+.replay>div { flex:1; min-width:70px; display:grid; gap:0; }
+.replay strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:13px }
+.replay input { margin:0; width:100%;accent-color:var(--accent) }
+.dates { display:flex; justify-content:center; align-items:center; gap:14px; padding:5px 15px max(6px,env(safe-area-inset-bottom)); border-top:1px solid #c5b48d; background:#fff6e4; position:relative; z-index:4; box-shadow:0 -3px 9px #675d3916 }
+.month { align-self:center; white-space:nowrap; color:#665940; font-weight:700; font-size:13px; }
+.dates nav { display:grid; grid-template-columns:repeat(8,minmax(43px,1fr)); gap:6px; width:min(810px,100%); }
+.day-tab { display:grid; position:relative; place-items:center; align-content:center; line-height:1.05; gap:5px; padding:4px 4px 6px; min-height:55px; border:1px solid #d0bd97; border-radius:9px; background:#f9edcf; box-shadow:0 2px #dcc7a0; transition:transform .2s; }
+.day-tab b { font-size:19px; font-variant-numeric:tabular-nums; }
+.day-tab small { font-size:12px;white-space:nowrap; color:#615443 }
+.day-tab:hover { transform:translateY(-2px); background:#f3e0b9 }
+.day-tab[aria-current="date"] { color:#fff8ed; background:var(--tab); border-color:var(--tab); box-shadow:0 2px #674a42; transform:translateY(-2px); }
+.day-tab[aria-current="date"] small { color:inherit; }
+.day-tab.is-stamped:after { content:"✓";position:absolute;top:4px;right:5px;color:inherit;font-size:10px }
+.drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(480px,100%); max-width:none; height:100dvh; max-height:none; background:#fff8e8; color:var(--ink); border:0; border-left:1px solid #b8a67c; padding:0; box-shadow:-15px 0 55px #392b244a; overflow:auto; overscroll-behavior:contain; }
+.drawer[open] { animation:drawer-in .29s cubic-bezier(.2,.75,.25,1) both }
+.drawer::backdrop { background:#303c2c75 }
+.drawer-head { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:22px 20px 13px; background:#fff8e8; border-bottom:1px solid #dac9a6 }
+.drawer-head p { margin:0;color:#935469; font-weight:700; font-size:13px; }
+.drawer-head h1 { margin:3px 0 0; font:700 32px/1.12 var(--title) }
+#panelBody { padding:15px 20px 30px; }
+#panelBody p { margin:0 0 12px; }
+#panelBody h2 { font:700 23px/1.2 var(--title); margin:18px 0 9px; }
+#panelBody h3 { margin:0; font-size:16px }
+.actions { display:flex; gap:7px; flex-wrap:wrap; margin:12px 0; }
+.action { display:inline-flex; gap:7px; align-items:center; justify-content:center; min-height:42px; background:#f6e8cc; color:#49472f; border:1px solid #cfba91; padding:6px 11px; border-radius:8px; font-weight:700; text-decoration:none; }
+.action .icon { width:18px;height:18px }
+.action:hover { background:#ecdaad }
+.action.primary { color:#fffdf3;background:#4a6147;border-color:#4a6147; }
+.action.primary:hover { background:#334a37; }
+.choice { border:0; padding:0; margin:0; display:flex; gap:6px; flex-wrap:wrap }
+.choice legend { font-size:12px; color:#685f4d; padding:0 0 4px; }
+.choice button { min-height:37px; padding:4px 8px; margin:0; font-size:13px }
+.choice button[aria-pressed=true] { background:#68496b; border-color:#68496b; color:#fffdf3 }
+.route-line,.ledger { margin:0; padding:0; list-style:none; }
+.route-line { position:relative; margin-left:8px; padding-left:14px; border-left:2px dotted #b9a37a }
+.route-line li { position:relative; padding:2px 0 11px; }
+.route-line li:before { content:""; position:absolute; width:10px;height:10px; border-radius:50%; background:var(--stop); left:-20px; top:12px; border:2px solid #fff8e8; box-shadow:0 0 0 1px var(--stop) }
+.route-line button { display:block; text-align:left; color:#453d32; background:none; border:0; padding:4px 0 2px; width:100%; }
+.route-line button:hover strong { text-decoration:underline; }
+.route-line button span { color:#6e624b;font-size:12px;margin-right:5px;display:inline-block; }
+.route-line li p { color:#615846;font-size:13px;margin:0 0 1px!important }
+.callout { background:#f1e5ca; border-radius:8px; border:1px solid #d4bf97; padding:10px 12px; }
+.callout p:last-child { margin-bottom:0!important }
+.day-list { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 15px; }
+.source-links { display:flex; flex-wrap:wrap; gap:5px 14px;font-size:13px; }
+.meta { color:#6e6655; font-size:13px; }
+.stat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:12px }
+.stat-grid>div { background:#efe4c8; padding:8px 7px;border-radius:7px;overflow-wrap:anywhere; }
+.stat-grid small { display:block; color:#6a624e;font-size:11px; }
+.stat-grid b { font-size:20px; }
+.ledger li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; border-bottom:1px solid #e3d2ac; padding:6px 0; }
+.ledger li span { overflow-wrap:anywhere; }
+.ledger li button { border:0; background:none; color:#7b4b50; padding:6px; min-height:34px; }
+.ledger li button:hover { text-decoration:underline; }
+.ledger li small { display:block; color:#74634b; }
+.table-row { display:grid; grid-template-columns:minmax(0,1fr) 64px 64px; gap:5px; min-height:37px; border-bottom:1px solid #e6d7b9; align-items:center; }
+.table-row b { text-align:right; font-size:13px; }
+.table-row button { text-align:left;background:none;border:0;padding:6px 0; }
+.table-row button:hover { text-decoration:underline }
+.field { display:grid; gap:3px; margin:7px 0; font-size:13px; }
+.field input,.field textarea,.field select { width:100%; min-height:39px; padding:6px 8px; border:1px solid #bbaa83; border-radius:6px; background:#fffdf2; color:var(--ink); }
+.quick-fields { display:grid; grid-template-columns:1fr 1fr;gap:8px; }
+.memo-note { font-size:13px;color:#6a624e; }
+.card-open { padding:24px 15px;text-align:center; background:#743f59;color:#fff5e3;border-radius:9px;font:700 24px/1.6 var(--title); white-space:pre-wrap; overflow-wrap:anywhere; animation:card-in .5s both; }
+.toast { position:fixed; z-index:8; bottom:95px; left:50%; transform:translate(-50%,8px); color:#fff7e5; background:#485e45; border-radius:8px; padding:8px 13px; max-width:90%; opacity:0;pointer-events:none;transition:opacity .18s,transform .18s; }
+.toast.show { opacity:1; transform:translate(-50%,0) }
+@keyframes drawer-in {from{translate:22px 0;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes card-in {from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:900px) {
+  body { grid-template-rows:68px minmax(0,1fr) 83px }
+}
+@media(max-width:680px) {
+  body { grid-template-rows:57px minmax(0,1fr) 69px; }
+  .topbar { padding:0 9px; grid-template-columns:1fr auto;gap:6px }
+  .brand { font-size:24px;gap:6px; }
+  .brand-icon { width:29px;height:29px; }
+  .brand-icon .icon { width:18px;height:18px }
+  .trip-range { display:none }
+  .tools { gap:5px }
+  .tools .plain { min-width:38px;min-height:38px; }
+  .money { min-height:38px;padding:0 8px; }
+  .map-title { left:9px;top:9px;font-size:16px;padding:6px; }
+  .legend { left:9px;top:47px; max-width:min(285px,calc(100% - 55px));gap:2px;padding:3px; }
+  .legend button { min-height:28px;padding:2px 3px;font-size:11px; }
+  .map-controls { right:9px;top:9px;gap:5px; }
+  .map-controls button { min-width:35px;min-height:37px; }
+  .map-note { bottom:5px;right:8px; font-size:9px; }
+  .day-card,.replay { bottom:24px;left:9px;width:min(340px,calc(100% - 18px)); }
+  .day-card { padding:7px 9px 7px 10px; }
+  .day-card>strong { font-size:20px; }
+  .dates { padding-inline:7px; gap:4px; }
+  .dates nav { grid-template-columns:repeat(8,minmax(0,1fr));gap:3px; }
+  .month { display:none; }
+  .day-tab { padding:4px 1px;min-height:49px; }
+  .day-tab b { font-size:16px; }
+  .day-tab small { font-size:10px; }
+  .drawer-head { padding:15px 13px 10px; }
+  #panelBody { padding:12px 13px 24px; }
+  .toast { bottom:80px; }
+}
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.001ms!important; transition-duration:.001ms!important; } }
+.day-map { margin:12px 0; }
+.day-map-frame { position:relative; isolation:isolate; width:100%; aspect-ratio:440/230; border:1px solid #d2c29f; border-radius:11px; background:#e4ebce; box-shadow:0 2px 0 #d7bc94; overflow:hidden; }
+.day-map-frame canvas { position:absolute; inset:0; width:100%; height:100%; }
+.day-map figcaption { color:#716247; font-size:12px; margin-top:5px; }
+.mini-pin { position:absolute; transform:translate(-50%,-50%); display:flex; align-items:center; gap:4px; max-width:38%; padding:2px 6px 2px 3px; border:1px solid var(--marker); border-radius:7px; background:#fffbeb; color:var(--marker); white-space:nowrap; font-size:12px; font-weight:700; box-shadow:0 2px 0 #8a755d29; }
+.mini-pin:hover,.mini-pin:focus-visible { z-index:2; box-shadow:0 0 0 2px #fff7d8,0 3px 6px #6a55585e; }
+.mini-pin b { color:white; background:var(--marker); padding:1px 3px; min-width:15px; border-radius:4px; font-size:11px; text-align:center; }
+.transit-modes { margin-top:10px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.transit-modes .transit-summary { grid-column:1/-1; font-size:13px; color:#515e3d; margin:0!important; padding:5px 8px; background:#edf0d9; border-radius:6px; }
+.mode-choice { display:grid; gap:1px; justify-content:start; text-align:left; background:#fff9e9; border:1px solid #d7c5a4; border-radius:7px; min-height:45px!important; }
+.mode-choice small { font-size:12px; }
+.focusable-route { padding-left:13px; }
+.focusable-route li { margin-bottom:8px; padding:8px 8px 8px 10px; border:1px solid transparent; border-radius:8px; scroll-margin-top:87px; }
+.focusable-route li:focus { outline:none; }
+.focusable-route li.is-selected { background:#fff0ce; border-color:var(--stop); box-shadow:0 0 0 2px #fff8e4; }
+.focusable-route li:before { left:-20px; top:17px; }
+.stop-header { margin-bottom:2px; }
+.stop-header span { color:#6d5844; font-size:12px; font-weight:600; }
+.stop-header h3 { font-size:16px; }
+.stop-actions.actions { margin:6px 0 0; }
+.stop-actions .action { min-height:31px; padding:4px 7px; font-size:12px; }
+.travel-leg { background:#fff9ea; border:1px solid #e0cdab; border-radius:8px; overflow:hidden; margin-top:8px; }
+.leg-heading { padding:5px 8px; border-bottom:1px solid #e7d8bf; display:flex; gap:8px; justify-content:space-between; align-items:center; font-size:13px; }
+.inline-nav { display:inline-flex; align-items:center; min-height:31px; padding:3px 6px; color:#2d6175; font-weight:700; font-size:12px; white-space:nowrap; }
+.travel-option { padding:5px 8px 6px; }
+.travel-option+.travel-option { border-top:1px solid #eadcc4; }
+.travel-option>div { color:#574b39; display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; font-size:13px; }
+.travel-option.is-mode { background:#e8edd8; box-shadow:inset 3px 0 #71855e; }
+.travel-option.is-mode b { color:#3c593d; }
+.travel-option p { font-size:12px!important; }
+.first-leg.actions { margin:4px 0 0; align-items:center; gap:4px; }
+@media(max-width:680px) {
+  .focusable-route li { scroll-margin-top:78px; }
+  .mini-pin { gap:3px; padding:1px 4px 1px 2px; font-size:11px; }
+  .mini-pin b { min-width:13px; font-size:10px; }
+}
+
+.day-map-legend { display:flex; gap:4px 11px; flex-wrap:wrap; align-items:center; }
+.route-key { display:flex; align-items:center; gap:5px; }
+.route-key:before { content:""; width:13px; height:0; border-top:2px solid var(--route-ink); }
+.route-key.walk:before { border-top-style:dashed; }
+</style>
+</head>
+<body>
+<a class="skip" href="#days">跳到日期</a>
+<header class="topbar">
+  <button id="homeBtn" class="brand" type="button" aria-label="地图全览">
+    <span class="brand-icon" data-icon="home" aria-hidden="true"></span><span>长安慢游</span>
+  </button>
+  <div class="trip-range">西安<span>·</span>12 月 21—28 日</div>
+  <div class="tools">
+    <button class="plain help" id="helpBtn" type="button" aria-label="地图玩法" data-icon="help"></button>
+    <button class="plain" id="soundBtn" type="button" aria-label="打开音效" aria-pressed="false" data-icon="mute"></button>
+    <button class="money" id="moneyBtn" type="button" aria-label="打开预算与花费"><span data-icon="purse"></span><strong id="topMoney">预算</strong></button>
+  </div>
+</header>
+<main id="app">
+  <section class="map" id="map" aria-label="西安旅行手绘地图">
+    <div class="world" id="world">
+      <canvas id="art" aria-hidden="true"></canvas>
+      <canvas id="route" aria-hidden="true"></canvas>
+      <div id="pins" class="pins" aria-label="地图地点"></div>
+      <div id="traveler" class="traveler" aria-hidden="true"><span data-icon="heart"></span></div>
+    </div>
+    <div class="map-title" aria-hidden="true"><span>📍</span> 西安旅行地图</div>
+    <div id="legend" class="legend" aria-label="按地点类别筛选"></div>
+    <div class="map-controls" aria-label="地图视野">
+      <button id="zoomIn" aria-label="放大地图" type="button" data-icon="plus"></button>
+      <button id="zoomOut" aria-label="缩小地图" type="button" data-icon="minus"></button>
+      <button id="fit" aria-label="查看全图" title="全图 / 当日路线" type="button" data-icon="fit"></button>
+    </div>
+    <span class="map-note">手绘示意 · 实际出行以导航为准</span>
+    <div class="canvas-shade" aria-hidden="true"></div>
+    <button id="openDay" class="day-card" type="button">
+      <span id="currentDate"></span><strong id="currentTitle"></strong><small id="currentRoute"></small>
+      <i data-icon="arrow" aria-hidden="true"></i>
+    </button>
+    <div class="replay" id="replay" hidden>
+      <button type="button" id="stepBack" aria-label="上一站" data-icon="left"></button>
+      <button type="button" id="play" aria-label="播放路线" data-icon="play"></button>
+      <button type="button" id="stepNext" aria-label="下一站" data-icon="right"></button>
+      <div><strong id="replayName"></strong><input id="scrub" type="range" min="0" max="1" value="0" aria-label="拖动回看路线进度"></div>
+      <button type="button" id="exitReplay" aria-label="结束回放" data-icon="close"></button>
+    </div>
+  </section>
+</main>
+<footer class="dates">
+  <span class="month">12 月</span><nav id="days" aria-label="八天行程"></nav>
+</footer>
+<dialog id="panel" class="drawer" aria-labelledby="panelTitle">
+  <div class="drawer-head">
+    <div><p id="panelKicker"></p><h1 id="panelTitle"></h1></div>
+    <button class="plain" id="closePanel" aria-label="关闭" type="button" data-icon="close"></button>
+  </div>
+  <div id="panelBody"></div>
+</dialog>
+<div id="toast" class="toast" aria-live="polite" role="status"></div>
+<noscript>请开启 JavaScript 后打开互动旅行地图。</noscript>
+<script>"use strict";
+
+const W = 1280, H = 790;
+const categories = {
+  stay: ["住处", "#ad4f70", "home"],
+  food: ["吃饭", "#a7512e", "food"],
+  photo: ["拍照", "#537948", "camera"],
+  culture: ["景点", "#286e79", "temple"],
+  festive: ["圣诞", "#6e5a9b", "star"],
+  transit: ["交通", "#406b9b", "train"]
+};
+const icons = {
+  home:"M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9.5 21v-7h5v7",
+  food:"M4 12h16a8 8 0 0 1-16 0Zm1 9h14M10 10l8-6M13 10l7-4",
+  camera:"M3 7h5l1.5-2h5L16 7h5v13H3zM16 13.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  temple:"M2.5 10.5 12 4l9.5 6.5ZM5 21h14M7 11v9m5-9v9m5-9v9",
+  star:"m12 2 2.4 6.8 7.1.4-5.5 4.6 1.9 7-5.9-4-5.9 4 1.9-7-5.5-4.6 7.1-.4z",
+  train:"M5 17V6q0-3 3-3h8q3 0 3 3v11H5Zm0-5h14m-10 3h.1m6 0h.1M8 17l-3 4m11-4 3 4",
+  sound:"M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12",
+  mute:"M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5",
+  purse:"M3 7h17v13H3zM3 7l14-3 2 3m1 5h-5v4h5m-3-2h.1",
+  route:"M4 4h4v4H4zm12 12h4v4h-4zM8 6h6a4 4 0 0 1 0 8h-2a2 2 0 0 0 0 4h4",
+  arrow:"M4 12h15m-6-6 6 6-6 6",
+  left:"m14 5-7 7 7 7",
+  right:"m10 5 7 7-7 7",
+  play:"m8 4 12 8-12 8z",
+  pause:"M8 5v14m8-14v14",
+  close:"m6 6 12 12M18 6 6 18",
+  fit:"M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M12 9v6m-3-3h6",
+  yes:"m5 12 4 4L19 6",
+  help:"M12 17h.01M9 8.8a3 3 0 1 1 5 2.3c-1.2.8-2 1.1-2 3M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
+  plus:"M12 5v14M5 12h14",
+  minus:"M5 12h14",
+  heart:"M12 20 4.4 12.5C.6 8 6.8 3 12 8c5.2-5 11.4 0 7.6 4.5Z"
+};
+
+const places = {
+  home:{label:"我们的家",name:"南稍门附近的住宿",type:"stay",x:645,y:502,art:"house",nav:"南稍门站 C 口",detail:"南稍门站 C 口附近。最后几分钟、入住和退房时间按自己的住宿订单。"},
+  trade:{label:"中贸广场",name:"中贸广场",type:"food",x:489,y:529,art:"food",detail:"南稍门附近找妆造、吃饭或取外卖。可点小米粥、砂锅、酸汤水饺。"},
+  air:{label:"机场西",name:"机场西（T1/T2/T3）",type:"transit",x:227,y:96,art:"plane"},
+  air5:{label:"机场 T5",name:"西安咸阳国际机场 T5",type:"transit",x:385,y:71,art:"plane"},
+  cityrail:{label:"西安站",name:"西安站",type:"transit",x:814,y:170,art:"station"},
+  rail:{label:"西安北站",name:"西安北站",type:"transit",x:658,y:101,art:"station"},
+  bell:{label:"钟鼓楼",name:"西安钟鼓楼广场",type:"culture",x:676,y:276,art:"gate",nav:"西安钟鼓楼广场"},
+  hui:{label:"回民街",name:"回民街",type:"food",x:580,y:289,art:"food",labelSide:"below"},
+  sa:{label:"洒金桥",name:"洒金桥美食街",type:"food",x:432,y:302,art:"food"},
+  east:{label:"永兴坊",name:"永兴坊",type:"food",x:862,y:281,art:"food"},
+  guang:{label:"广仁寺",name:"广仁寺",type:"culture",x:479,y:204,art:"temple"},
+  southgate:{label:"永宁门",name:"永宁门南广场",type:"photo",x:633,y:406,art:"gate",nav:"西安城墙永宁门南广场"},
+  academy:{label:"书院门",name:"书院门",type:"photo",x:750,y:378,art:"arch"},
+  xiang:{label:"湘子庙街",name:"湘子庙街",type:"photo",x:508,y:407,art:"arch"},
+  gpark:{label:"老城根",name:"老城根G park",type:"festive",x:322,y:203,art:"tree",nav:"老城根G park"},
+  dadu:{label:"大都荟",name:"西安大都荟",type:"festive",x:212,y:445,art:"tree"},
+  west:{label:"西咸万象城",name:"西咸万象城",type:"festive",x:135,y:308,art:"tree"},
+  mixc:{label:"生命之树",name:"西安万象城·生命之树",type:"festive",x:686,y:719,art:"tree",nav:"西安万象城 生命之树"},
+  museum:{label:"陕历博",name:"陕西历史博物馆（本馆）",type:"culture",x:606,y:600,art:"temple",nav:"陕西历史博物馆 小寨东路"},
+  pagoda:{label:"大雁塔",name:"大雁塔南广场",type:"culture",x:813,y:590,art:"pagoda"},
+  night:{label:"大唐不夜城",name:"大唐不夜城",type:"culture",x:914,y:669,art:"gate"},
+  qin:{label:"兵马俑",name:"秦始皇帝陵博物院·兵马俑",type:"culture",x:1119,y:206,art:"warrior",nav:"秦始皇帝陵博物院 兵马俑"}
+};
+
+const refs = {
+  metro:["高德西安地铁线路图","https://amap-pc-ssr.amap.com/ssr/subway/xian-6101"],
+  metroFare:["陕西轨道交通集团·地铁票价","https://shxgdjt.com/news/info/120"],
+  airport:["西安机场·抵达交通","https://www.xxia.com/cjzn/gndd.htm"],
+  taxiFare:["西安机场·出租车上车点和费用规则","https://www.xxia.com.cn/jcjt/czc.htm"],
+  wall:["城墙入园与购票","https://m.xa.bendibao.com/tour/120678.shtm"],
+  gpark:["老城根官方公告","https://www.sina.cn/news/detail/5367488078415074.html"],
+  video:["8 号线圣诞实拍，11 月 30 日","https://www.douyin.com/video/7713871257343246434"],
+  west:["西安广播电视台·西咸万象城","https://kandian.sina.cn/article_2183542485_822636d502701jbxk.html"],
+  light:["光影节排期","https://feng.ifeng.com/c/8yTrQSklx8R"],
+  winter:["西安日报·冬日活动","https://big5.cri.cn/gate/big5/sn.cri.cn/n/20261201/f071ff66-e115-48a0-8f0e-a7600c7fd645.html"],
+  museum:["陕西历史博物馆官方导览","https://www.sxhm.com/guide.h"],
+  qin:["兵马俑官网门票","https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html"],
+  qinTransit:["兵马俑官网交通","https://www.bmy.com.cn/guide/368.html"],
+  guang:["广仁寺交通与参访参考","https://travelnews.qunar.com/ugc/xian-guangren-temple-free-visit"]
+};
+
+const days = [
+  {date:"12.21",short:"抵达",weekday:"周一",accent:"#b65070",
+    title:"到了就歇着",intro:"先碰面、放行李、吃顿热的。傍晚还有劲就下楼散步，晚上回房看投影。",refs:["metro"], meal:"两碗热汤面或馄饨，加一份小菜。饿了再点夜宵。足浴只在两个人都想去时临时加，费用另计。",
+    plans:[
+      {name:"高铁抵达",budget:[90,0,0,0],legs:[
+        ["rail","按票面时间","到站碰面","西安北站上地铁 2 号线，南稍门 C 口出。到其他车站，按票面站名用高德查。"],
+        ["home","15:00 后","入住和试投影","入住前到的话，先吃点东西，寄存和开门方式按房东回复。"],
+        ["trade","醒了再下楼","吃碗热汤面","坐下来吃，或外送到楼下。晚上余下时间留给两个人。"],
+        ["home","晚上","投影或直接休息","先试一下手机投屏。来程累的话可以什么都不安排。"]]},
+      {name:"机场抵达",budget:[90,0,0,0],legs:[
+        ["air","按票面航班","从机场进城","先按航站楼找到对应机场地铁站，坐 14 号线到西安北站换 2 号线，南稍门 C 口出。"],
+        ["home","15:00 后","入住和休息","查美团的楼栋和开门方式。"],
+        ["trade","晚上","两份热汤面","到楼下取外卖或堂食，吃完回房。"],
+        ["home","睡前","试一下投影","随意找一部电影放着。"]]}
+    ]},
+  {date:"12.22",short:"逛吃",weekday:"周二",accent:"#b86538",
+    title:"老城只逛一条线",intro:"睡醒再出门。钟鼓楼外拍一张 → 回民街尝一两样 → 洒金桥吃饭。",refs:["metro"],meal:"柿子饼或甑糕分一份，洒金桥吃牛肉小炒泡馍或酸汤水饺。晚饭优先选最想吃的一样。",
+    plans:[
+      {name:"钟鼓楼到洒金桥",budget:[140,0,0,0],legs:[
+        ["home","中午","睡够再出门","南稍门坐地铁 2 号线直达钟楼。可在楼下中贸广场先确认隔天妆造时间。"],
+        ["bell","午后","钟鼓楼外拍一张","拍外景广场，不安排登楼。"],
+        ["hui","下午","走进回民街","两个人分一份小吃，往洒金桥慢走，冷就提前停下。"],
+        ["sa","傍晚","在洒金桥吃正餐","酸汤水饺、泡馍或胡辣汤看当日供应。回程可由洒金桥站坐 1 号线至北大街换 2 号线。"],
+        ["home","晚上","回南稍门","先回房，愿意才下楼散步。"]]},
+      {name:"永兴坊短逛",budget:[140,0,0,0],legs:[
+        ["home","午后","出发","南稍门 2 号线到钟楼，换乘或步行按高德查到永兴坊。"],
+        ["bell","午后","钟鼓楼外景","有兴致就拍一张。"],
+        ["east","下午","只挑两样陕西小吃","甑糕、油泼面或凉皮两人分着吃。"],
+        ["home","傍晚","吃完就回房","不用再跨去洒金桥。"]]}
+    ]},
+  {date:"12.23",short:"汉服",weekday:"周三",accent:"#527c4e",
+    title:"今天只拍这一组汉服",intro:"一套妆造，三处近机位。你负责拍，她挑喜欢的动作，下午光线够就收工。",refs:["wall"],meal:"妆前吃两份简单的面或米饭，怕弄花妆就晚一点喝热饮。拍完吃陕菜或砂锅。",
+    plans:[
+      {name:"免费机位",budget:[125,0,0,300],legs:[
+        ["home","11:30 左右","吃午饭再出门","轻便暖和，带充满电的手机、围巾和暖手物。"],
+        ["trade","13:00 左右","一套汉服＋妆发","按一位的衣服和基础妆发预留 ¥300，实价和归还时间以商家为准。"],
+        ["southgate","14:45 左右","城楼全身照","永宁门外广场，略微低机位。让人物离镜头近些，背景留城楼。"],
+        ["academy","15:20 左右","从书院门回头","找不挡路的墙边，让她先往前走两步再自然回头，连拍。"],
+        ["xiang","15:55 左右","门框和衣袖特写","门框做取景框，补两张衣袖、簪子或侧脸。16:15 前收工也行。"],
+        ["home","傍晚","回房挑 6 张","先存原图，明晚再用投影看。"]]},
+      {name:"加拍城墙",budget:[125,0,108,300],legs:[
+        ["home","午后","小吃后出门","提前约好汉服妆造和归还时间。"],
+        ["trade","13:00 左右","去店里妆造","按店铺实际地址导航。"],
+        ["southgate","14:45 左右","登城墙拍砖墙和城楼","按成人 ¥54 × 2 估。先看「西安城墙景区」小程序当日购票。累了就在外广场拍。"],
+        ["academy","15:30 左右","补一张回头照","走累就少拍一处，不额外租车。"],
+        ["home","傍晚","回房选片","挑最喜欢的 6 张。"]]}
+    ]},
+  {date:"12.24",short:"平安夜",weekday:"周四",accent:"#815da2",
+    title:"一棵树，和一场汉服首映",intro:"下午随意。傍晚选一处圣诞灯拍合照，吃一顿暖锅，回房把昨天的照片放上大屏。",refs:["gpark","video","west","winter"],meal:"两人约 ¥170。早午餐 ¥20，热砂锅和小菜 ¥105，小蛋糕与热饮 ¥45。",
+    plans:[
+      {name:"老城根之夜",budget:[170,0,0,0],legs:[
+        ["home","睡够再起","挑照片、休息","手机里建个 6 张照片的相册，最后一张留你最喜欢的。"],
+        ["gpark","17:00 左右","灯亮前后各拍一张","南稍门 5 号线到金光门，换 8 号线到景曜门 D 口。逛街区免费。飘雪场次当天看商场通知。在那里吃热砂锅，买片蛋糕。"],
+        ["home","20:00 后","今晚的汉服照片首映","放全身、回头、衣袖、合照，最后说一句喜欢那张照片的理由。一起分甜点。"]]},
+      {name:"大都荟＋老城根",budget:[170,0,0,0],legs:[
+        ["home","午后","愿意多拍再选这一条","留够吃饭和回房投影的时间。"],
+        ["dadu","天黑前","延平门拍小屋人像","南稍门 2 号线到小寨换 3 号线，延平门下。小火车和亮灯以当日排期为准。"],
+        ["gpark","傍晚","老城根看灯、吃暖锅","延平门乘 8 号线到景曜门 D 口，逛一圈就坐下吃饭。"],
+        ["home","吃完","回房看照片","8 号线到金光门换 5 号线。"]]},
+      {name:"室内圣诞树",budget:[170,0,0,0],legs:[
+        ["home","午后","睡够再出发","从南稍门乘 2 号线，北大街换 1 号线到三桥。"],
+        ["west","傍晚","西咸万象城的大圣诞树","L1 6 号门中庭。24–27 日外广场有星愿派对和市集，吃饭也在商场解决。"],
+        ["home","晚上","带甜点回房","看汉服照片，然后把时间留给你们自己。"]]},
+      {name:"全程在房间",budget:[170,0,0,0],legs:[
+        ["home","全天","点暖锅，关灯放映","买一小份甜点，放 6 张照片，再决定要不要看电影。"]]}
+    ]},
+  {date:"12.25",short:"休息",weekday:"周五",accent:"#ba645a",
+    title:"圣诞睡到自然醒",intro:"全天可以待在房间。两顿热乎的、一个午觉、两个人自己的时间。",refs:["light"],meal:"早午饭 ¥45，热饮 ¥10，晚餐 ¥55。可点馄饨、汤包、烤肉拌饭。",
+    plans:[
+      {name:"房间休息",budget:[110,0,0,0],legs:[["home","随时","圣诞懒人日","醒了再点饭。想留纪念就各写一句给明年圣诞的对方。"]]},
+      {name:"晚点去看灯",budget:[120,0,0,0],legs:[
+        ["home","白天","全天先留白","前一晚看过灯，今天可以切回房间。"],
+        ["mixc","19:00 左右","城南万象城·生命之树","南稍门 2 号线直达电视塔 C 口。光影节公布每晚 19:00 起，留意当天变动。到商场先吃饭。"],
+        ["home","看完","回房收尾","不再加别的景点。"]]}
+    ]},
+  {date:"12.26",short:"选路线",weekday:"周六",accent:"#397d84",
+    title:"小寨半日，或临潼一天",intro:"默认只安排城南两处。想休息可以一键换，想看兵马俑就单独去临潼一天。",refs:["museum","qin","qinTransit"],meal:"城南在小寨吃肉夹馍、面或米饭。去临潼，中午在景区附近吃份热的正餐再回城。",
+    plans:[
+      {name:"城南半日",budget:[125,0,0,0],legs:[
+        ["home","睡醒","看预约再出门","陕历博本馆官网提前 5 天 17:00 放票，12 月 26 日计划对应 12 月 21 日 17:00。基本陈列免费；带预约证件。"],
+        ["museum","按预约","陕西历史博物馆本馆","南稍门 2 号线到小寨，步行去小寨东路 91 号。约不到就直接去大雁塔南广场，由高德查路线。"],
+        ["pagoda","下午","大雁塔只看广场","走累就直接回房，登塔及进寺门票未计入。"],
+        ["home","傍晚","回房休息","若两人都想多看一段灯光，可在页面改选城南夜景。"]]},
+      {name:"城南加夜景",budget:[125,0,0,0],legs:[
+        ["home","午后","从南稍门出发","约到了再进陕历博。没有票从大雁塔广场开始。"],
+        ["museum","按预约","进本馆看基本陈列","提前约，行程软件上的收藏不等于有票。"],
+        ["pagoda","傍晚前","大雁塔南广场","吃饭歇一会儿再决定晚上的安排。"],
+        ["night","天黑后","大唐不夜城短走","只逛公共步行街一段，演出以当天公告为准。"],
+        ["home","晚上","回南稍门","按实际位置查高德回程。"]]},
+      {name:"兵马俑一日",budget:[135,0,240,0],legs:[
+        ["home","上午","早点出发","南稍门 2 号线至北大街换 1 号线，纺织城换 9 号线到华清池 C 口，再转临潼 602 或游 613。"],
+        ["qin","按门票","参观兵马俑 1／2／3 号坑","成人 ¥120 × 2，官方实名买票。步行多，排约 2–3 小时；加讲解另付，这版预算只含门票。"],
+        ["home","下午到傍晚","吃完饭返市区","华清宫留给以后。回来晚一些直接点外卖。"]]},
+      {name:"继续休息",budget:[105,0,0,0],legs:[["home","全天","按舒服的节奏","醒了再吃，想看照片就打开投影。"]]}
+    ]},
+  {date:"12.27",short:"收尾",weekday:"周日",accent:"#567c73",
+    title:"广仁寺与一顿收尾饭",intro:"醒了再决定是否去广仁寺，下午带一点陕西小吃回去。晚上好好吃顿饭。",refs:["guang","metro"],meal:"分一份陕菜或羊肉泡馍。伴手礼预留 ¥40，带小份石子馍、茶点即可。",
+    plans:[
+      {name:"广仁寺＋晚餐",budget:[120,0,0,40],legs:[
+        ["home","午后","看当天参访安排","只安排一处，晚些起来也可以切换留房。"],
+        ["guang","下午","走走红墙和金顶","南稍门 2 号线到北大街换 1 号线至玉祥门，再步行。寺院如有活动以现场准入为准，拍摄看现场要求。"],
+        ["trade","傍晚","买伴手礼、吃正餐","回南稍门附近再吃，逛累就买一小份茶点。"],
+        ["home","晚上","慢慢收行李","留些时间聊聊这趟最喜欢的瞬间。"]]},
+      {name:"附近吃饭",budget:[120,0,0,40],legs:[
+        ["home","白天","不设闹钟","收行李留到醒了再做。"],
+        ["trade","傍晚","晚餐和小份伴手礼","就在民宿附近吃一顿，不再换乘。"],
+        ["home","晚上","回房歇着","把隔天的票和证件放好。"]]}
+    ]},
+  {date:"12.28",short:"返程",weekday:"周一",accent:"#4876a7",
+    title:"吃点热的，各自慢慢返程",intro:"房间歇一会儿，按订单退房，留充足时间去车站或机场。",refs:["metro"],meal:"只安排热早餐或早午餐，包子、豆浆、馄饨都近便。",
+    plans:[
+      {name:"高铁返程",budget:[75,0,0,0],legs:[
+        ["home","早午饭后","退房与收尾","按美团页面的退房时间。检查证件和充电器。"],
+        ["rail","按票面","去西安北站","南稍门 2 号线直达。若票面是西安站或西安南站，按该站查路线，给换乘和安检留时间。"]]},
+      {name:"机场返程",budget:[75,0,0,0],legs:[
+        ["home","早午饭后","退房、互相道别","按平台订单看退房时间和交通。"],
+        ["air","按票面","到机场对应航站楼","南稍门 2 号线到西安北站，换 14 号线。按航站楼选站，提前按航司要求抵达。"]]}
+    ]}
+];
+
+const optionDays = [
+  {date:3,title:"写平安夜卡片",line:"写给今晚的主角",hint:"写一句你最喜欢哪张照片，为什么。",example:"我最喜欢你在书院门回头的那张。那一刻我差点忘了按快门。"},
+  {date:4,title:"写给明年圣诞",line:"写给明年圣诞的你",hint:"写下一年后的 TA 会喜欢听的话。",example:"明年这时候，我们还要一起窝着点一顿热乎的晚饭。"}
+];
+const budgetLabels = ["餐饮","市内交通","门票","妆造及伴手礼"];
+
+const amapPoints = {
+  home:[108.947224,34.239922,"南稍门站C口"],
+  trade:[108.945447,34.243123,"中贸广场"],
+  rail:[108.938757,34.376660,"西安北站"],
+  cityrail:[108.962723,34.278498,"西安站"],
+  air:[108.761270,34.439039,"机场西综合交通中心（T1/T2/T3）"],
+  air5:[108.782365,34.454757,"西安咸阳国际机场T5"],
+  bell:[108.944165,34.259820,"钟鼓楼广场"],
+  hui:[108.943865,34.263666,"北院门回坊文化风情街"],
+  sa:[108.932589,34.266580,"洒金桥美食街"],
+  east:[108.970162,34.264900,"永兴坊"],
+  guang:[108.925763,34.274828,"广仁寺"],
+  southgate:[108.946763,34.249467,"西安城墙南门广场"],
+  academy:[108.948096,34.252897,"书院门牌坊"],
+  xiang:[108.945638,34.253028,"湘子门"],
+  gpark:[108.918471,34.284704,"老城根G park"],
+  dadu:[108.893861,34.237671,"西安大都荟"],
+  west:[108.829339,34.290542,"西咸万象城"],
+  mixc:[108.949341,34.195868,"西安万象城生命之树"],
+  museum:[108.955044,34.224199,"陕西历史博物馆本馆"],
+  pagoda:[108.963648,34.215359,"大雁塔南广场"],
+  night:[108.964148,34.210492,"大唐不夜城贞观广场"],
+  qin:[109.283045,34.388740,"兵马俑博物馆北门"],
+};
+
+const walk=(a,b,detail,via=[])=>({mode:"walk",name:"步行",mins:[a,b],fee:[0,0],detail,via});
+const metro=(a,b,c,d,detail,via=[],name="地铁")=>({mode:"metro",name,mins:[a,b],fee:[c,d],detail,via});
+const taxi=(a,b,c,d,detail="两人共乘一辆车。")=>({mode:"taxi",name:"打车",mins:[a,b],fee:[c,d],detail,via:[]});
+const transportRoutes = [
+  ["rail","home",metro(38,52,10,12,"2 号线直达。南稍门 C 口到房间另走几分钟。",[[650,190],[642,318]]),taxi(35,55,48,75,"西安北站按出站指示去出租车或网约车乘车区。")],
+  ["cityrail","home",metro(26,40,4,6,"西安站 4 号线，在建筑科技大学·李家村换 5 号线到南稍门。",[[830,430,"李家村"]]),taxi(18,32,15,28,"认准西安站，和西安北站是两个站。")],
+  ["air","home",metro(60,85,18,22,"机场西乘 14 号线，西安北站换 2 号线，南稍门 C 口出入。",[[410,106],[658,101,"西安北站"],[644,294]]),taxi(45,75,105,165,"导航到 T1/T2/T3 综合交通区，按票面航站楼改具体上下车点。")],
+  ["air5","home",metro(58,80,16,20,"机场（T5）站乘 14 号线，西安北站换 2 号线。T5 地铁入口在综合交通中心 B1。",[[480,109],[658,101,"西安北站"],[643,291]]),taxi(42,70,100,155,"按 T5 对应的出发层或到达后的官方乘车区上下车。")],
+  ["home","trade",walk(6,12,"沿南稍门周边走，到中贸广场后按店铺楼层找店。",[[568,519]])],
+  ["home","bell",metro(12,22,4,4,"南稍门乘地铁 2 号线到钟楼，出站走到钟鼓楼广场。",[[641,409],[655,326]]),taxi(10,22,9,18,"在钟楼附近可落客处下车，步行进广场。")],
+  ["bell","hui",walk(6,12,"穿过钟鼓楼广场，从鼓楼北侧进入北院门。")],
+  ["hui","sa",walk(12,20,"在回坊内经西羊市、大皮院一带走到洒金桥。",[[519,313]])],
+  ["sa","home",metro(23,36,4,6,"洒金桥站乘 1 号线至北大街，换 2 号线至南稍门。",[[639,229,"北大街"],[646,407]]),taxi(15,28,12,24,"窄巷外找能临停的路口上车。")],
+  ["bell","east",metro(20,34,4,4,"钟楼站乘 6 号线至长乐门，再走到中山门内的永兴坊。",[[808,327,"长乐门"]]),taxi(10,22,9,18),walk(22,32,"沿东大街方向步行，最后进中山门内的永兴坊。")],
+  ["east","home",metro(23,38,4,6,"从永兴坊走到大差市站，乘 4 号线到李家村换 5 号线。",[[803,322,"大差市"],[809,477,"李家村"]]),taxi(16,29,12,23)],
+  ["trade","southgate",walk(12,20,"沿长安北路往永宁门外广场走。",[[565,475]])],
+  ["southgate","academy",walk(6,12,"经永宁门进城后向东找书院门牌坊。",[[686,394]])],
+  ["academy","xiang",walk(10,17,"走回南大街过街，再进湘子庙街。",[[631,394]])],
+  ["xiang","home",walk(15,25,"经南门外沿长安北路走回南稍门。",[[589,468]]),taxi(8,15,9,15,"从湘子庙街巷口上车。")],
+  ["academy","home",metro(13,23,4,4,"走到永宁门站，乘 2 号线一站到南稍门。",[[657,418,"永宁门"]]),taxi(9,18,9,17),walk(20,28,"由南门沿长安北路向南。",[[640,414]])],
+  ["home","gpark",metro(38,58,6,8,"5 号线至金光门，换 8 号线至景曜门 D 口。返程反向换乘。",[[247,355,"金光门"],[298,253,"景曜门"]]),taxi(25,45,22,42,"周边亮灯时段可能排队，上下车点看商场当天指引。")],
+  ["home","dadu",metro(30,48,4,6,"2 号线至小寨换 3 号线，到延平门后步行。",[[625,622,"小寨"],[237,451,"延平门"]]),taxi(24,40,18,35)],
+  ["dadu","gpark",metro(20,35,4,6,"延平门乘 8 号线至景曜门 D 口。",[[233,353],[297,234,"景曜门"]]),taxi(20,35,18,34)],
+  ["home","west",metro(40,60,8,10,"2 号线至北大街换 1 号线到三桥站，走进西咸万象城。",[[641,251,"北大街"],[201,288,"三桥"]]),taxi(34,54,35,62)],
+  ["home","mixc",metro(16,27,4,4,"2 号线到电视塔 C 口，步行去生命之树广场。",[[670,634],[675,703,"电视塔"]]),taxi(13,27,10,23)],
+  ["home","museum",metro(18,30,4,4,"2 号线到小寨，步行到小寨东路 91 号本馆。",[[584,574,"小寨"]]),taxi(12,25,10,22)],
+  ["museum","pagoda",walk(15,24,"沿小寨东路往大雁塔走，最后绕到南广场。"),taxi(8,18,9,16)],
+  ["pagoda","home",metro(22,36,4,6,"从大雁塔站乘 4 号线至李家村，换 5 号线到南稍门。",[[814,488,"李家村"]]),taxi(13,26,11,23)],
+  ["pagoda","night",walk(6,15,"从大雁塔南广场沿步行街向南，走到贞观广场附近。")],
+  ["night","home",metro(25,42,4,6,"沿步行街走回大雁塔站，乘 4 号线至李家村换 5 号线。",[[821,579,"大雁塔站"],[812,481,"李家村"]]),taxi(15,28,14,25,"从交通管制范围外的路口上车。")],
+  ["home","qin",metro(100,145,18,26,"2 号线到北大街换 1 号线，纺织城转 9 号线到华清池 C 口，再坐临潼 602 或游 613。",[[649,237,"北大街"],[858,245,"纺织城"],[1037,237,"华清池"]],"地铁＋公交"),taxi(60,90,105,175,"两人一辆车。过路费、返空和节日路况会影响实付。")],
+  ["home","guang",metro(28,45,4,6,"2 号线至北大街换 1 号线，玉祥门站出后步行进寺。",[[633,224,"北大街"],[422,238,"玉祥门"]]),taxi(18,36,16,30,"走城墙外落客点，最后一段步行。")],
+  ["guang","trade",metro(28,45,4,6,"走到玉祥门站，1 号线至北大街换 2 号线，到南稍门后步行进中贸。",[[426,237,"玉祥门"],[637,224,"北大街"],[632,410]]),taxi(18,36,16,30)],
+];
+
+const reverseDetails={
+  "rail/home":["南稍门乘 2 号线直达西安北站。车站安检另外留时间。","按导航到西安北站，按照乘车信息选择进站口。"],
+  "cityrail/home":["南稍门乘 5 号线，李家村换 4 号线到西安站。"],
+  "air/home":["南稍门坐 2 号线到西安北站，换 14 号线到机场西，再按票面走到对应航站楼。"],
+  "air5/home":["南稍门坐 2 号线，西安北站换 14 号线，在机场（T5）站下车。"],
+  "home/trade":["从中贸广场步行回南稍门附近，回房按订单楼栋。"],
+  "home/gpark":["景曜门 D 口进站，8 号线到金光门换 5 号线，南稍门 C 口出。"],
+  "home/west":["三桥站坐 1 号线到北大街，换 2 号线到南稍门。"],
+  "home/mixc":["电视塔站进站，2 号线直达南稍门。"],
+  "home/qin":["从景区坐临潼 602 或游 613 到华清池，再接 9 号线、1 号线和 2 号线回南稍门。"]
+};
+function makeRouteTable(){
+  const result=new Map();
+  for(const [a,b,...options] of transportRoutes){
+    result.set(a+"/"+b,options);
+    result.set(b+"/"+a,options.map((option,i)=>({...option,detail:reverseDetails[a+"/"+b]?.[i]??option.detail,via:[...option.via].reverse()})));
+  }
+  return result;
+}
+const routeTable = makeRouteTable();
+const transportSegments = plan=>plan.legs.slice(1).map(([to],i)=>{
+  const [from]=plan.legs[i];
+  return {from,to,options:from===to?[]:routeTable.get(from+"/"+to)??[]};
+});
+function preferredTransport(options,mode) {
+  return options.find(option=>option.mode===mode) ?? options[0] ?? null;
+}
+function transportTotal(plan,mode) {
+  const total={mins:[0,0],fee:[0,0]};
+  for(const segment of transportSegments(plan)){
+    const option=preferredTransport(segment.options,mode);
+    if(!option)continue;
+    for(let i=0;i<2;i++){total.mins[i]+=option.mins[i];total.fee[i]+=option.fee[i];}
+  }
+  return total;
+}
+function applyAirportAndRailVariants(){
+  for(const [day,airportLeg] of [[0,0],[7,1]]){
+    const d=days[day];
+    const rail=d.plans[0], air=d.plans[1];
+    rail.name=day===0?"西安北站抵达":"西安北站返程";
+    air.name=day===0?"机场西抵达":"机场西返程";
+    d.refs=[...d.refs,"airport"];
+    air.legs[airportLeg]=day===0
+      ?["air","按票面航班","机场西进城","T1/T2/T3 共用机场西地铁站。落地并取到行李后再开始计市内时间。"]
+      :["air","按票面航班","到机场西交通中心","按票面走去 T1/T2/T3 对应楼。另留值机安检时间。"];
+    const t5={...air,name:day===0?"T5 抵达":"T5 返程",legs:air.legs.map(leg=>leg.slice())};
+    t5.legs[airportLeg]=day===0
+      ?["air5","按票面航班","T5 进城","取行李后到 1 层到达厅，从综合交通中心下到地铁站。"]
+      :["air5","按票面航班","去 T5 航站楼","进楼后按航司要求留取票、托运与安检时间。"];
+    const city={...rail,name:day===0?"西安站抵达":"西安站返程",legs:rail.legs.map(leg=>leg.slice())};
+    city.legs[airportLeg]=day===0
+      ?["cityrail","按票面时间","西安站下车","认准环城北路的西安站。出站后按市内路线换乘。"]
+      :["cityrail","按票面时间","到西安站","认准票面西安站，另留入站检查时间。"];
+    rail.legs[airportLeg][3]=day===0?"西安北站下车，出站后换乘市内交通。":"按票面认准西安北站，出门时另留入站检查时间。";
+    d.plans.push(t5,city);
+  }
+}
+applyAirportAndRailVariants();
+
+const ink = "#574e3d";
+const fall = "#d49b72";
+const roof = "#8d7868";
+const jade = "#709890";
+const coral = "#d67b69";
+
+function drawShape(g, coordinates, fill, stroke = ink, weight = 1.5) {
+  g.beginPath();
+  for (const [i, [x,y]] of coordinates.entries()) {
+    if (i===0) g.moveTo(x,y);
+    else g.lineTo(x,y);
+  }
+  if (fill) {g.closePath();g.fillStyle=fill;g.fill();}
+  if (stroke) {g.strokeStyle=stroke;g.lineWidth=weight;g.stroke();}
+}
+function round(g,x,y,w,h,r,fill,stroke=null,width=1.6) {
+  g.beginPath();g.roundRect(x,y,w,h,r);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}
+}
+function oval(g,x,y,rx,ry,fill,stroke=null,width=1.4) {
+  g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}
+}
+function line(g,pts,color,w) { drawShape(g,pts,null,color,w); }
+function path(g,source,fill=null,stroke=null,w=1.6) {
+  const p = new Path2D(source);
+  if(fill){g.fillStyle=fill;g.fill(p);}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(p);}
+}
+function seeded(seed) {
+  return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
+}
+function prepareCanvas(canvas) {
+  const ratio=Math.min(window.devicePixelRatio || 1,2);
+  canvas.width=W*ratio;canvas.height=H*ratio;
+  const g=canvas.getContext("2d");g.scale(ratio,ratio);
+  g.lineJoin="round";g.lineCap="round";
+  return g;
+}
+function gardenTree(g,x,y,s,light=false) {
+  g.save();g.translate(x,y);g.scale(s,s);
+  line(g,[[0,3],[0,-11]],"#777651",1.2);
+  const leaf=light ? "#c4cf8f" : "#a4bb7a", dark=light ? "#9aab69" : "#819c67";
+  oval(g,-5,-11,6,6,leaf,dark,.8);oval(g,3,-10,7,6,leaf,dark,.8);
+  oval(g,0,-15,7,6,leaf,dark,.8);
+  g.restore();
+}
+function conifer(g,x,y,s,dark=false) {
+  g.save();g.translate(x,y);g.scale(s,s);
+  g.fillStyle="#927857";g.fillRect(-2,-9,4,11);
+  const stems=dark ? "#86aa82" : "#a1bb8c";
+  drawShape(g,[[0,-35],[9,-22],[6,-22],[13,-11],[9,-11],[16,-6],[-16,-6],[-9,-11],[-13,-11],[-6,-22],[-9,-22]],stems,"#719771",.95);
+  g.restore();
+}
+function roofLine(g,y,w,shapeColor) {
+  path(g,"M"+(-w/2)+" "+y+" Q"+(-w/2+12)+" "+(y+2)+" "+(-w/2+18)+" "+(y-9)+" Q0 "+(y-17)+" "+(w/2-18)+" "+(y-9)+" Q"+(w/2-12)+" "+(y+2)+" "+(w/2)+" "+y+" Q0 "+(y+7)+" "+(-w/2)+" "+y+"Z",shapeColor,ink);
+  line(g,[[-w/2+11,y],[w/2-11,y]],"#f3c997",.9);
+}
+function pagoda(g,n=4) {
+  round(g,-33,-2,66,6,2,"#c49e79",ink);
+  let y=-4;
+  for(let i=0;i<n;i++){
+    const width=52-i*9;
+    round(g,-width/2,y-15,width,16,2,i%2?"#e1aa78":"#f1bf8e",ink);
+    round(g,-3,y-10,6,8,2,"#83665a");
+    roofLine(g,y-14,width+17,i%2?"#c5836c":"#ad775a");
+    y-=13;
+  }
+  line(g,[[0,y-7],[0,y-15]],ink,2);
+  oval(g,0,y-16,2.7,2.7,"#edd187",ink,1);
+}
+function house(g) {
+  round(g,-29,-38,59,40,5,"#f2bf9d",ink,2);
+  round(g,-34,-3,68,8,3,"#b2bd8b",ink,1.2);
+  path(g,"M-37 -36 Q-32 -37 -19 -52 L-3 -66 Q0 -68 4 -65 L37 -37 Q21 -32 0 -36Z",coral,ink,2);
+  line(g,[[-27,-42],[-4,-62],[23,-41]],"#f6b097",1.5);
+  round(g,13,-63,9,12,1,"#c2766e",ink,1.4);
+  round(g,-7,-23,13,21,4,"#805e65",ink);
+  for(const x of [-21,10]){
+    round(g,x,-23,10,10,2,"#fff0b4",ink,1.1);
+    line(g,[[x+5,-22],[x+5,-14]],ink,.8);
+  }
+  line(g,[[0,-57],[0,-52]],"#ffd4b6",2);
+  path(g,"M0 -48 C-11 -54 -6 -60 0 -54 C6 -60 11 -54 0 -48Z","#ffe2c5",ink,1.1);
+  gardenTree(g,-41,-2,1.22,true);gardenTree(g,42,-1,.9);
+  oval(g,-34,-4,3,2,"#ed9a97");
+  oval(g,35,-4,3,2,"#ed9a97");
+}
+function gate(g,temple=false,arch=false) {
+  const paint=temple ? jade : coral;
+  round(g,-32,-5,65,9,2,"#b1ad87",ink,1.2);
+  if(arch){
+    round(g,-20,-32,6,31,2,"#a77a5c",ink);
+    round(g,14,-32,6,31,2,"#a77a5c",ink);
+    round(g,-25,-35,50,12,2,"#e9c6a0",ink);
+    roofLine(g,-33,61,"#8b9f83");
+    for(const x of [-23,23])oval(g,x,-21,3.2,4.5,"#dc8065",ink,1);
+    return;
+  }
+  round(g,-28,-29,56,26,2,temple?"#edc99d":"#eab198",ink);
+  path(g,"M-8 -3 V-13 Q0 -26 8 -13 V-3Z",temple?"#a17e68":"#987468",ink,1);
+  for(const x of [-20,20]){
+    oval(g,x,-19,4.5,3.4,"#f7d487",ink,1);
+    line(g,[[x,-16],[x,-11]],"#ae8062",1);
+  }
+  roofLine(g,-26,71,paint);
+  round(g,-15,-47,30,20,3,temple?"#dfb985":"#de9a80",ink);
+  leftRoofWindow(g);
+  roofLine(g,-42,49,temple?"#95aa85":"#a36662");
+  line(g,[[-23,-4],[-22,-9],[22,-9],[24,-4]],"#925f4e",1);
+}
+function leftRoofWindow(g){
+  for(const x of [-8,0,8])round(g,x-1.7,-39,3.4,7,1,"#6f7160");
+}
+function food(g) {
+  oval(g,0,-7,30,6,"#a39f7775");
+  path(g,"M-27 -24 Q-24 0 0 1 Q24 0 27 -24Z","#df9879",ink,1.8);
+  oval(g,0,-24,26,7,"#ffe2a7",ink,1.5);
+  for(const x of [-10,0,9]){
+    path(g,"M"+x+" -31 Q"+(x+7)+" -38 "+x+" -43","#ffe4b8","#bc835f",1.2);
+    oval(g,x,-24,4,1.5,x===0?"#9b9e5c":"#bd8658");
+  }
+  line(g,[[2,-25],[25,-48]],"#855d49",2);
+  line(g,[[9,-25],[30,-46]],"#a06949",2);
+  line(g,[[-19,-14],[20,-14]],"#f1bb93",1.5);
+}
+function station(g) {
+  round(g,-35,-34,70,34,6,"#b0c3cf",ink,1.8);
+  round(g,-41,-37,82,9,3,"#718f9c",ink,1.5);
+  round(g,-14,-22,28,21,3,"#f2e7bd",ink,1.2);
+  line(g,[[-30,-19],[-20,-19]],"#689aaa",3);
+  line(g,[[20,-19],[30,-19]],"#689aaa",3);
+  round(g,-42,1,85,5,2,"#b8ab90",ink,1.1);
+}
+function plane(g){
+  path(g,"M-38 -20 Q-24 -31 31 -31 Q43 -29 44 -24 Q40 -20 23 -16 L3 -13 L-6 1 L-18 2 L-12 -13 L-30 -13 -40 -5 -45 -5 -42 -15Z","#e7ece1","#576e77",1.8);
+  line(g,[[-24,-22],[26,-25]],"#80adb3",2);
+  oval(g,32,-25,3,1.8,"#6e8d99");
+}
+function festiveTree(g) {
+  round(g,-4,-10,8,12,2,"#ac8063",ink,1);
+  drawShape(g,[[0,-64],[11,-48],[7,-48],[18,-35],[12,-35],[23,-21],[17,-21],[30,-9],[-29,-9],[-17,-21],[-23,-21],[-12,-35],[-18,-35],[-7,-48],[-11,-48]],"#7da189",ink,1.8);
+  path(g,"M-8 -43 Q0 -39 10 -41 M-15 -28 Q0 -22 19 -28 M-23 -14 Q0 -9 24 -14",null,"#f4d285",1.3);
+  for(const [i,[x,y]] of [[3,-46],[-6,-38],[8,-33],[-13,-26],[16,-20],[0,-16]].entries())oval(g,x,y,2.5,2.5,i%2?"#ed9c9a":"#f7d481",ink,.6);
+  drawShape(g,[[0,-73],[2,-68],[7,-68],[4,-65],[6,-60],[0,-63],[-5,-60],[-4,-65],[-7,-68],[-2,-68]],"#f2d27f",ink,1);
+  round(g,-27,-8,14,11,2,"#d87d8c",ink,1);
+  round(g,15,-8,14,11,2,"#9a8bb3",ink,1);
+  line(g,[[-20,-8],[-20,3]],"#f6c99e",1.2);
+  line(g,[[22,-8],[22,3]],"#f6d19f",1.2);
+}
+function warrior(g){
+  for(const [x,y,s] of [[-23,1,.74],[23,1,.76],[0,0,1]]){
+    g.save();g.translate(x,y);g.scale(s,s);
+    round(g,-13,-34,26,37,6,"#d4a280",ink,1.5);
+    round(g,-10,-50,20,19,5,"#dfb18f",ink);
+    path(g,"M-11 -44 Q-13 -56 -3 -56 L3 -55 V-60 Q10 -61 10 -53 V-45Z","#827764",ink);
+    oval(g,-3,-39,1,1,ink);oval(g,4,-39,1,1,ink);
+    line(g,[[-9,-26],[9,-26]],"#9b785f",1.2);
+    line(g,[[-6,-18],[6,-18]],"#aa8061",1.2);
+    line(g,[[-8,-9],[7,-9]],"#aa8061",1.2);
+    g.restore();
+  }
+}
+function bunny(g,x,y,s,color) {
+  g.save();g.translate(x,y);g.scale(s,s);
+  oval(g,-4,-9,3.8,12,color,ink,1.2);oval(g,5,-10,3.8,12,color,ink,1.2);
+  oval(g,0,1,12,9,color,ink,1.2);oval(g,-4,-1,1,1,ink);oval(g,4,-1,1,1,ink);
+  path(g,"M-2 2 Q0 4 2 2",null,"#96635b",.8);
+  g.restore();
+}
+function mapLabel(g,value,x,y,color,spacing=0,size=18) {
+  g.save();g.translate(x,y);g.fillStyle=color;
+  g.font="700 "+size+"px KaiTi, serif";g.textAlign="center";g.textBaseline="middle";
+  if(!spacing) g.fillText(value,0,0);
+  else [...value].forEach((c,i)=>g.fillText(c,(i-(value.length-1)/2)*spacing,0));
+  g.restore();
+}
+
+function paintWorld(g) {
+  const random=seeded(18);
+  const base=g.createLinearGradient(110,0,1120,790);
+  base.addColorStop(0,"#e1edca");base.addColorStop(.45,"#f3ebc8");base.addColorStop(1,"#e0e9c9");
+  g.fillStyle=base;g.fillRect(0,0,W,H);
+  path(g,"M0 169 Q147 197 252 164 Q386 126 490 128 Q632 110 760 144 Q927 161 1062 142 Q1183 121 1280 96 L1280 124 Q1195 147 1066 169 T763 171 Q619 131 505 155 Q401 146 273 184 Q123 221 0 193Z","#a2cbbf","#87b4a9",1.4);
+  path(g,"M64 185 Q132 198 202 182 M308 164 Q424 128 466 143 M845 164 Q915 174 1010 156 M1077 155 Q1173 141 1231 123",null,"#d1e5cb",1.4);
+  path(g,"M1175 176 Q1070 234 1024 327 T1103 521 Q1131 561 1094 638 Q1055 722 1173 790 L1190 790 Q1077 719 1110 649 Q1151 566 1117 516 T1046 340 Q1086 244 1195 174Z","#a9c9ad");
+  path(g,"M0 543 Q112 471 208 497 Q300 473 350 553 Q391 620 367 713 L302 790 H0Z","#d2dfb5");
+  path(g,"M0 562 Q118 498 201 515 Q263 491 305 521 M0 613 Q91 552 198 563 M52 653 Q99 603 214 605 M87 704 Q144 668 253 676",null,"#bbcda1",1.5);
+  path(g,"M894 790 Q911 732 984 719 Q1016 667 1077 685 Q1115 646 1190 650 Q1243 629 1280 634 L1280 790Z","#ceddb7");
+  path(g,"M921 775 Q967 734 1021 748 Q1078 681 1134 711 Q1191 664 1280 676 M1030 785 Q1103 721 1153 747 Q1210 704 1278 721",null,"#b5ca9b",1.7);
+  path(g,"M0 0 H545 Q472 65 368 89 Q186 86 0 150Z","#d5e4be");
+  path(g,"M0 32 Q115 38 212 22 M10 65 Q128 72 249 43 M36 119 Q125 101 182 75",null,"#bdcfa7",1.1);
+  path(g,"M966 0 H1280 V64 Q1221 58 1183 83 Q1121 108 1063 70Z","#d8e3b9");
+  path(g,"M988 5 Q1065 64 1120 59 Q1193 57 1241 29",null,"#bed1a3",1.2);
+  const roads=[
+    "M35 325 Q171 338 270 290 Q341 233 461 232 Q644 246 835 231 Q976 221 1199 184",
+    "M34 478 Q165 460 278 470 T495 499 Q638 503 760 501 T1061 420 Q1125 388 1260 420",
+    "M245 40 Q308 96 328 182 T339 369 Q360 445 389 492 Q433 574 467 735",
+    "M636 37 Q651 117 633 238 Q622 297 635 394 Q661 485 636 563 Q631 634 678 750",
+    "M107 232 Q184 233 201 287 Q212 347 237 453 Q256 500 303 533 Q425 613 606 601 Q718 566 831 598 Q936 618 1040 592",
+    "M1038 269 Q882 308 865 373 Q835 449 854 506 Q882 566 937 633 Q947 665 933 722",
+    "M424 274 Q439 324 432 374 Q421 439 474 502 M520 194 Q526 260 505 317 Q497 360 508 407 M710 234 Q706 303 728 352 Q770 413 792 461",
+    "M361 345 Q542 318 753 332 Q873 346 944 312",
+  ];
+  for(const p of roads){path(g,p,null,"#d4c49a",12);path(g,p,null,"#faf1d4",9);}
+  for(const p of roads.slice(0,5))path(g,p,null,"#e6d7ad",1.25);
+  path(g,"M437 216 Q433 193 467 190 L787 197 Q825 199 828 232 L820 384 Q816 419 786 425 L458 419 Q422 415 421 389Z","#ede1ba","#c9a67f",3);
+  path(g,"M441 220 L463 202 792 207 816 229 809 386 786 413 462 408 434 390Z",null,"#a68a6a",10);
+  path(g,"M441 220 L463 202 792 207 816 229 809 386 786 413 462 408 434 390Z",null,"#d7b288",6);
+  g.setLineDash([2,8]);
+  path(g,"M445 222 L464 205 790 209 812 230 806 384 784 410 464 405 438 389Z",null,"#fbdfa9",2.4);
+  g.setLineDash([]);
+  const streets=["M468 248 Q528 249 586 258 T762 258","M457 350 Q523 354 604 339 T784 347","M544 217 Q549 292 537 390","M690 214 Q687 272 682 320 T708 398"];
+  streets.forEach(street=>path(g,street,null,"#f8efcd",7));
+  for(let i=0;i<36;i++){
+    const x=461+random()*329,y=225+random()*160;
+    if(Object.values(places).some(p=>Math.hypot(x-p.x,y-p.y+16)<40)) continue;
+    const size=6+random()*9;
+    round(g,x-size/2,y,size,7,1.4,["#d0ad87","#dcbc93","#bfd0ae","#ccc09a"][i%4]);
+    if(i%3===0)line(g,[[x-size/2-1,y],[x,y-3],[x+size/2+1,y]],"#bc967b",.8);
+  }
+  const groves=[[78,307,12],[280,240,15],[386,165,9],[380,457,12],[118,436,13],[279,587,15],[520,713,16],[796,481,15],[1019,402,14],[1083,318,12],[948,91,15],[487,102,12],[1099,635,21],[119,97,15],[183,673,20],[970,533,14],[859,728,13],[1207,353,14]];
+  for(const [x,y,n] of groves){
+    for(let i=0;i<n;i++){
+      const a=random()*6.28,r=Math.sqrt(random())*54,tx=x+Math.cos(a)*r,ty=y+Math.sin(a)*r*.75;
+      if(Object.values(places).some(p=>Math.hypot(tx-p.x,ty-p.y+15)<47))continue;
+      if(i%4===0)conifer(g,tx,ty,.45+random()*.3,i%8===0);
+      else gardenTree(g,tx,ty,.53+random()*.55,i%3===0);
+    }
+  }
+  for(let i=0;i<7600;i++){
+    const x=random()*W,y=random()*H;
+    g.fillStyle=i%2?"#92784f13":"#fffce960";g.fillRect(x,y,i%6===0?1.9:.8,1);
+  }
+  for(let i=0;i<165;i++){
+    const x=random()*W,y=random()*H;
+    if(Object.values(places).some(p=>Math.hypot(x-p.x,y-p.y)<39)) continue;
+    if(i%3===0){line(g,[[x-2,y+2],[x,y-1],[x+2,y+2]],"#8fa66a",.85);}
+    else oval(g,x,y,1.5,1.1,i%2?"#e5a688":"#aba362");
+  }
+  g.save();g.translate(98,661);
+  oval(g,0,0,25,25,"#f5eed3","#b6a87c",1.2);
+  drawShape(g,[[0,-20],[5,6],[0,3],[-5,6]],"#ae7371","#8d625d",1);
+  drawShape(g,[[0,19],[4,-2],[0,1],[-4,-2]],"#c5b388","#8d825d",1);
+  line(g,[[-18,0],[18,0]],"#b6a87c",1);
+  mapLabel(g,"北",0,-37,"#737e5e",0,13);g.restore();
+  mapLabel(g,"渭 河",775,151,"#467768",21,16);
+  mapLabel(g,"古 城 内",724,235,"#aa8c64",18,14);
+  mapLabel(g,"秦 岭 方 向",318,713,"#758660",19,18);
+  mapLabel(g,"临 潼",1169,260,"#7a8558",19,16);
+  const art={house,food,plane,station,tree:festiveTree,gate:g=>gate(g),temple:g=>gate(g,true),arch:g=>gate(g,false,true),pagoda,warrior};
+  for(const p of Object.values(places)){
+    g.save();g.translate(p.x,p.y-9);
+    if(p.art!=="house")g.scale(.78,.78);
+    oval(g,1,3,38,7,"#78694a1c");
+    art[p.art](g);g.restore();
+  }
+  bunny(g,702,511,.85,"#f2bd9f");
+  bunny(g,726,519,.72,"#f5ddae");
+}
+
+const modeColors = {metro:"#406c8c",taxi:"#ac5d7e",walk:"#648052"};
+const mapSize = {width:440,height:230};
+const planMaps=new Map();
+
+function sampledPath(segment,mode){
+  const a=places[segment.from], b=places[segment.to];
+  if(a===b)return [[a.x,a.y],[a.x,a.y]];
+  const option=preferredTransport(segment.options,mode);
+  if(option?.via.length) return [[a.x,a.y],...option.via.map(([x,y])=>[x,y]),[b.x,b.y]];
+  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
+  const bend=Math.min(28,len*.15);
+  const control=[(a.x+b.x)/2-dy/len*bend,(a.y+b.y)/2+dx/len*bend];
+  return Array.from({length:13},(_,i)=>{
+    const t=i/12,u=1-t;
+    return [u*u*a.x+2*u*t*control[0]+t*t*b.x,u*u*a.y+2*u*t*control[1]+t*t*b.y];
+  });
+}
+function pathLengths(points) {
+  const cumulative=[0];
+  for(let i=1;i<points.length;i++) {
+    cumulative.push(cumulative[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+  }
+  return cumulative;
+}
+function walkPath(points,lengths,t) {
+  const target=lengths.at(-1)*t;
+  for(let i=1;i<points.length;i++){
+    if(target>lengths[i])continue;
+    const length=lengths[i]-lengths[i-1],fraction=length?(target-lengths[i-1])/length:0;
+    return [points[i-1][0]+(points[i][0]-points[i-1][0])*fraction,points[i-1][1]+(points[i][1]-points[i-1][1])*fraction];
+  }
+  return points.at(-1);
+}
+function drawTrack(g,points,color,width,dash=[]){
+  if(points.length<2)return;
+  g.save();g.beginPath();g.moveTo(...points[0]);
+  for(const point of points.slice(1))g.lineTo(...point);
+  g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash);
+  g.lineCap="round";g.lineJoin="round";g.stroke();g.restore();
+}
+function journeyGeometry(plan,mode){
+  return transportSegments(plan).map(segment=>{
+    const points=sampledPath(segment,mode), option=preferredTransport(segment.options,mode);
+    return {...segment,points,lengths:pathLengths(points),option};
+  });
+}
+function navLink(from,to,mode) {
+  const query=new URLSearchParams({
+    from:amapPoints[from].join(","),to:amapPoints[to].join(","),
+    mode:{metro:"bus",taxi:"car",walk:"walk"}[mode],callnative:"1",src:"changan-atlas"
+  });
+  const item=link("高德导航","https://uri.amap.com/navigation?"+query,"inline-nav");
+  item.setAttribute("aria-label","高德导航 "+amapPoints[from][2]+"到"+amapPoints[to][2]);
+  return item;
+}
+function minutes(range){
+  if(!range[1])return "无需出行";
+  if(range[0]===range[1])return range[0]+" 分钟";
+  return range[0]+"–"+range[1]+" 分钟";
+}
+function costs(range){return range[0]===range[1]?yuan(range[1]):yuan(range[0])+"–"+range[1];}
+
+function markerPositions(stopPoints,transform){
+  const {width,height}=mapSize;
+  const placed=[];
+  for(const [id,indices] of stopPoints){
+    const position=transform([places[id].x,places[id].y]), number=indices.map(i=>i+1).join("·");
+    const w=Math.max(60,places[id].label.length*13+number.length*7+22), h=25;
+    const candidates=[[0,23],[0,-26],[w/2+12,2],[-w/2-12,2],[40,24],[-40,24],[32,-24],[-32,-24],[0,46],[0,-48]];
+    const clash=(x,y)=>placed.some(p=>Math.abs(x-p.x)<(w+p.w)/2+3&&Math.abs(y-p.y)<(h+p.h)/2+3);
+    const options=candidates.map(([dx,dy])=>[clamp(position[0]+dx,w/2+4,width-w/2-4),clamp(position[1]+dy,h/2+4,height-h/2-4)]);
+    const [x,y]=options.find(([x,y])=>!clash(x,y))??options[0];
+    placed.push({id,indices,position,number,x,y,w,h});
+  }
+  return placed;
+}
+function makePlanMap(plan,mode){
+  let modes=planMaps.get(plan);
+  if(!modes){modes=new Map();planMaps.set(plan,modes);}
+  if(modes.has(mode))return modes.get(mode);
+  const {width,height}=mapSize;
+  const art=el("canvas");art.width=width*2;art.height=height*2;
+  const ctx=art.getContext("2d");
+  ctx.scale(2,2);ctx.lineJoin="round";ctx.lineCap="round";
+  const segments=journeyGeometry(plan,mode);
+  const stopPoints=new Map();
+  plan.legs.forEach(([id],i)=>{
+    if(!stopPoints.has(id))stopPoints.set(id,[]);
+    stopPoints.get(id).push(i);
+  });
+  const landmarks=[...stopPoints.keys()].map(id=>[places[id].x,places[id].y]);
+  const track=[...landmarks,...segments.flatMap(segment=>segment.points)];
+  const xs=track.map(p=>p[0]),ys=track.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const scale=Math.min((width-125)/Math.max(100,x1-x0),(height-78)/Math.max(100,y1-y0),.93);
+  const dx=width/2-(x0+x1)*scale/2,dy=height/2-(y0+y1)*scale/2+5;
+  const transform=([x,y])=>[x*scale+dx,y*scale+dy];
+  ctx.fillStyle="#e4ebce";ctx.fillRect(0,0,width,height);
+  ctx.drawImage(g.canvas,dx,dy,W*scale,H*scale);
+  ctx.fillStyle="#fffcdf3b";ctx.fillRect(0,0,width,height);
+  for(const segment of segments){
+    if(!segment.option)continue;
+    const points=segment.points.map(transform), style=modeColors[segment.option.mode];
+    drawTrack(ctx,points,"#fffae9",7.4);
+    drawTrack(ctx,points,style,3.1,segment.option.mode==="walk"?[3,4]:[]);
+  }
+  const transfers=new Map();
+  for(const segment of segments){
+    for(const [x,y,label] of segment.option?.via??[]){
+      if(label&&!transfers.has(label))transfers.set(label,transform([x,y]));
+    }
+  }
+  const markers=markerPositions(stopPoints,transform);
+  const transferLabelBoxes=[];
+  for(const [label,[x,y]] of transfers){
+    if(markers.some(m=>Math.hypot(m.position[0]-x,m.position[1]-y)<19))continue;
+    oval(ctx,x,y,3.2,3.2,"#fff9e7","#456985",1.4);
+    const w=label.length*11+8;
+    const left=clamp(x+6,4,width-w-4), top=clamp(y-10,4,height-17);
+    const collision=markers.some(m=>left<m.x+m.w/2+2&&left+w>m.x-m.w/2-2&&top<m.y+m.h/2&&top+16>m.y-m.h/2);
+    const overlap=transferLabelBoxes.some(p=>left<p.left+p.w+2&&left+w>p.left-2&&top<p.top+15&&top+15>p.top);
+    if(collision||overlap)continue;
+    transferLabelBoxes.push({left,top,w});
+    round(ctx,left,top,w,15,4,"#fff8dd","#93a6a9",.7);
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="600 10px Microsoft YaHei,sans-serif";ctx.fillStyle="#365974";
+    ctx.fillText(label,left+w/2,top+7.5);
+  }
+  for(const marker of markers){
+    const [x,y]=marker.position, color=categories[places[marker.id].type][1];
+    drawTrack(ctx,[[x,y],[marker.x,marker.y]],color,1.2,[2,2]);
+    oval(ctx,x,y,5.6,5.6,color,"#fff4d9",2);
+  }
+  const result={art,markers};
+  modes.set(mode,result);
+  return result;
+}
+function planMap(plan,mode){
+  const figure=el("figure","day-map"), frame=el("div","day-map-frame");
+  const {width,height}=mapSize;
+  const {art,markers}=makePlanMap(plan,mode);
+  const copy=el("canvas");
+  copy.width=art.width;copy.height=art.height;copy.setAttribute("aria-hidden","true");
+  copy.getContext("2d").drawImage(art,0,0);frame.append(copy);
+  for(const marker of markers){
+    const place=places[marker.id], pin=el("button","mini-pin");
+    pin.type="button";pin.style.left=marker.x/width*100+"%";pin.style.top=marker.y/height*100+"%";
+    pin.style.setProperty("--marker",categories[place.type][1]);
+    pin.setAttribute("aria-label","跳到第 "+marker.indices.map(i=>i+1).join("、")+" 站 "+place.label);
+    pin.append(el("b","",marker.number),el("span","",place.label));
+    let next=0;
+    pin.onclick=()=>{
+      focusStop(marker.indices[next],true);
+      next=(next+1)%marker.indices.length;
+    };
+    frame.append(pin);
+  }
+  const line=el("figcaption","day-map-legend");
+  line.append(el("span","","点数字跳到对应站点"));
+  const modes=new Set(journeyGeometry(plan,mode).map(segment=>segment.option?.mode).filter(Boolean));
+  for(const [kind,label] of [["metro","地铁／公交"],["taxi","打车"],["walk","步行"]]){
+    if(!modes.has(kind))continue;
+    const chip=el("span","route-key "+kind,label);
+    chip.style.setProperty("--route-ink",modeColors[kind]);
+    line.append(chip);
+  }
+  figure.append(frame,line);
+  return figure;
+}
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, value) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (value !== undefined) node.textContent = value;
+  return node;
+};
+const sum = values => values.reduce((a,b)=>a+b,0);
+const moneyFormatter = new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2});
+const yuan = value => "¥" + moneyFormatter.format(Math.round(value*100)/100);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const key = "xian-changan-atlas-202612-v1";
+const state = {day:0,choices:{},modes:{},visits:[],expenses:[],memos:{},cards:{},hanfu:null,sound:false};
+function loadState(){
+  try{
+    const item=JSON.parse(localStorage.getItem(key));
+    const old=item?null:JSON.parse(localStorage.getItem("xian-for-two-2026-12-slow-v2"));
+    if(!item && old) {
+      state.day=old.day;state.memos=old.notes||{};state.cards=old.holidayNotes||{};
+      state.hanfu=old.hanfu;
+    }
+    if(item && typeof item==="object"){
+      for(const field of Object.keys(state)) if(Object.hasOwn(item,field))state[field]=item[field];
+    }
+  } catch {}
+  if(!Number.isInteger(state.day) || !days[state.day]) state.day=0;
+  for(const field of ["choices","modes","memos","cards"]){
+    if(!state[field] || typeof state[field]!=="object" || Array.isArray(state[field])) state[field]={};
+  }
+  state.expenses=Array.isArray(state.expenses)?state.expenses.filter(item=>item&&days[item.day]&&Number.isFinite(item.amount)&&item.amount>0):[];
+  state.visits=Array.isArray(state.visits)?state.visits.filter(item=>item&&days[item.day]?.plans[item.plan]?.legs[item.leg]):[];
+  if(!Number.isFinite(state.hanfu)||state.hanfu<0)state.hanfu=null;
+  if(state.sound!==true)state.sound=false;
+  const hash=location.hash.match(/^#day-([1-8])$/);
+  if(hash)state.day=Number(hash[1])-1;
+}
+loadState();
+function saveState(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+const choiceAt = day => (Number.isInteger(state.choices[day])&&days[day].plans[state.choices[day]])?state.choices[day]:0;
+const getPlan = (day=state.day) => days[day].plans[choiceAt(day)];
+const modeAt = day => state.modes[day]==="taxi"?"taxi":"metro";
+function estimate(day,plan=getPlan(day),mode=modeAt(day)){
+  const parts=plan.budget.slice();
+  parts[1]=transportTotal(plan,mode).fee[1];
+  if(day===2&&state.hanfu!==null) parts[3]=state.hanfu;
+  return parts;
+}
+const getBudget = day => estimate(day);
+const dayCost = day => sum(getBudget(day));
+const overall = () => sum(days.map((_,i)=>dayCost(i)));
+const actual = day => sum(state.expenses.filter(item=>day===undefined||item.day===day).map(item=>item.amount));
+const visited = (day,plan,leg) => state.visits.some(item=>item.day===day&&item.plan===plan&&item.leg===leg);
+
+function icon(name) {
+  const canvas=el("canvas","icon");
+  canvas.width=48;canvas.height=48;canvas.setAttribute("aria-hidden","true");
+  const g=canvas.getContext("2d");g.scale(2,2);g.lineWidth=1.7;g.lineJoin="round";g.lineCap="round";
+  function colorize(){const color=getComputedStyle(canvas).color;g.clearRect(0,0,24,24);g.strokeStyle=color;g.stroke(new Path2D(icons[name]));}
+  canvas.repaintIcon=colorize;
+  requestAnimationFrame(colorize);
+  return canvas;
+}
+function iconOn(node,name){node.replaceChildren(icon(name));}
+function redrawIcons(root=document){for(const c of root.querySelectorAll("canvas.icon"))c.repaintIcon?.();}
+for(const node of document.querySelectorAll("[data-icon]"))iconOn(node,node.dataset.icon);
+
+let audioCtx;
+function sound(kind="tap"){
+  if(!state.sound) return;
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  try{
+    audioCtx ||= new Context();
+    if(audioCtx.state==="suspended") audioCtx.resume().catch(()=>{});
+    const sequence=kind==="visit"?[523,659,784]:kind==="day"?[392,523]:[493];
+    for(const [i,frequency] of sequence.entries()){
+      const oscillator=audioCtx.createOscillator(), volume=audioCtx.createGain(), t=audioCtx.currentTime+i*.065;
+      oscillator.type="sine";oscillator.frequency.value=frequency;
+      volume.gain.setValueAtTime(.001,t);volume.gain.exponentialRampToValueAtTime(.09,t+.017);volume.gain.exponentialRampToValueAtTime(.001,t+.13);
+      oscillator.connect(volume);volume.connect(audioCtx.destination);oscillator.start(t);oscillator.stop(t+.141);
+    }
+  }catch{}
+}
+function soundButton(){
+  const button=$("soundBtn");
+  button.setAttribute("aria-pressed",String(state.sound));
+  button.setAttribute("aria-label",state.sound?"关闭音效":"打开音效");
+  iconOn(button,state.sound?"sound":"mute");
+}
+$("soundBtn").onclick=()=>{state.sound=!state.sound;saveState();soundButton();sound("day");};
+soundButton();
+
+const map=$("map"),world=$("world"),pinLayer=$("pins");
+const g=prepareCanvas($("art")), route=prepareCanvas($("route"));
+paintWorld(g);
+
+const pins={};
+for(const [id,p] of Object.entries(places)){
+  const [,color,symbol]=categories[p.type], button=el("button","pin"+(id==="home"?" pin-home":""));
+  button.type="button";button.dataset.place=id;button.setAttribute("aria-label",p.label+" · "+categories[p.type][0]);
+  button.style.setProperty("--pin",color);button.style.left=p.x+"px";button.style.top=(p.y+(p.labelSide==="below"?11:0))+"px";
+  button.append(icon(symbol),el("span","",p.label));
+  pinLayer.append(button);pins[id]=button;
+  button.onclick=()=>{if(performance.now()<suppressClick)return;openPlace(id);sound();}
+}
+
+let filter=null;
+const legend=$("legend");
+for(const [name,[label,color]] of Object.entries(categories)){
+  const button=el("button");button.type="button";button.setAttribute("aria-label","筛选"+label);button.setAttribute("aria-pressed","false");
+  const dot=el("span","dot");dot.style.setProperty("--cat",color);
+  button.append(dot,el("span","",label));
+  button.onclick=()=>{
+    filter=filter===name?null:name;
+    for(const item of legend.querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===button&&Boolean(filter)));
+    updatePins();sound();
+  };
+  legend.append(button);
+}
+
+const dayButtons=days.map((day,i)=>{
+  const button=el("button","day-tab");button.type="button";
+  button.setAttribute("aria-label",day.date+" "+day.short);
+  button.style.setProperty("--tab",day.accent);
+  button.append(el("b","",day.date.slice(3)),el("small","",day.short));
+  button.onclick=()=>selectDay(i);
+  $("days").append(button);return button;
+});
+$("days").addEventListener("keydown",e=>{
+  const index=dayButtons.indexOf(e.target);
+  if(index<0)return;
+  const choices={ArrowLeft:(index+7)%8,ArrowRight:(index+1)%8,Home:0,End:7};
+  if(!Object.hasOwn(choices,e.key))return;
+  e.preventDefault();selectDay(choices[e.key]);dayButtons[choices[e.key]].focus();
+});
+function updatePins(){
+  const planned=getPlan().legs.map(leg=>leg[0]);
+  const checked=new Set(state.visits.filter(item=>item.day===state.day).map(item=>days[item.day].plans[item.plan].legs[item.leg][0]));
+  for(const [id,button] of Object.entries(pins)){
+    button.classList.toggle("is-route",planned.includes(id));
+    button.classList.toggle("is-visited",checked.has(id));
+    button.classList.toggle("is-filtered",filter!==null&&places[id].type!==filter);
+    button.classList.toggle("is-touched",replay.active&&getPlan().legs[Math.round(replay.position)]?.[0]===id);
+  }
+  redrawIcons(pinLayer);
+}
+function updateChrome(){
+  const day=days[state.day], plan=getPlan();
+  document.documentElement.style.setProperty("--accent",day.accent);
+  $("topMoney").textContent=yuan(overall());
+  $("currentDate").textContent=day.date+" "+day.weekday+"  ·  "+yuan(dayCost(state.day));
+  $("currentTitle").textContent=day.title;
+  $("currentRoute").textContent=plan.legs.filter((leg,i,all)=>i===0||leg[0]!==all[i-1][0]).map(leg=>places[leg[0]].label).join(" → ");
+  dayButtons.forEach((button,i)=>{
+    if(i===state.day)button.setAttribute("aria-current","date");
+    else button.removeAttribute("aria-current");
+    button.classList.toggle("is-stamped",state.visits.some(v=>v.day===i));
+  });
+  updatePins();
+}
+function setHash(day){
+  const hash="#day-"+(day+1);
+  try{if(location.hash!==hash)history.replaceState(null,"",hash);}catch{location.hash=hash;}
+}
+function selectDay(day,{close=false,quiet=false}={}){
+  if(!days[day])return;
+  if(close)closePanel();
+  stopReplay();
+  state.day=day;setHash(day);saveState();updateChrome();paintRoute();
+  if(map.clientWidth<680)focusDay();
+  else if(camera.mode!=="all")focusDay();
+  if(!quiet)sound("day");
+}
+window.addEventListener("hashchange",()=>{
+  const m=location.hash.match(/^#day-([1-8])$/);
+  if(m&&Number(m[1])-1!==state.day)selectDay(Number(m[1])-1,{quiet:true});
+});
+function setVariant(index){
+  if(!days[state.day].plans[index] || index===choiceAt(state.day))return;
+  state.choices[state.day]=index;saveState();stopReplay();updateChrome();paintRoute();focusDay();sound();
+}
+
+const camera={x:0,y:0,s:1,mode:"all",frame:0};
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+function limitView(x,y,s){
+  const width=map.clientWidth,height=map.clientHeight;
+  const w=W*s,h=H*s,pad=42;
+  x=w<width?(width-w)/2:clamp(x,width-w-pad,pad);
+  y=h<height?(height-h)/2:clamp(y,height-h-pad,pad);
+  return {x,y,s};
+}
+function applyView(v){
+  camera.x=v.x;camera.y=v.y;camera.s=v.s;
+  world.style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.s+")";
+  const inv=clamp(1/v.s,.72,2.35);
+  world.style.setProperty("--inv-scale",String(inv));
+  positionTraveler();
+}
+function viewTo(x,y,s,motion=true){
+  cancelAnimationFrame(camera.frame);
+  const v=limitView(x,y,s);
+  if(!motion||reduceMotion.matches){applyView(v);return;}
+  const start={x:camera.x,y:camera.y,s:camera.s}, t0=performance.now();
+  function frame(t){
+    const fraction=clamp((t-t0)/390,0,1), eas=1-(1-fraction)**3;
+    applyView({x:start.x+(v.x-start.x)*eas,y:start.y+(v.y-start.y)*eas,s:start.s+(v.s-start.s)*eas});
+    if(fraction<1)camera.frame=requestAnimationFrame(frame);
+  }
+  camera.frame=requestAnimationFrame(frame);
+}
+function scaleBounds(){
+  return [Math.min(map.clientWidth/W,map.clientHeight/H)*.9,2.1];
+}
+function showMap(motion=true){
+  camera.mode="all";
+  const width=map.clientWidth,height=map.clientHeight;
+  const s=Math.min(width/W,height/(width<680?H:H-54));
+  viewTo((width-W*s)/2,(height-H*s)/2,s,motion);
+}
+function centerAt(x,y,s,motion=true){
+  const width=map.clientWidth,height=map.clientHeight;
+  viewTo(width*.5-x*s,height*.48-y*s,s,motion);
+}
+function focusDay(motion=true){
+  camera.mode="day";
+  const width=map.clientWidth,height=map.clientHeight;
+  const plan=getPlan();
+  const pts=[
+    ...plan.legs.map(([id])=>[places[id].x,places[id].y]),
+    ...displayedJourney().flatMap(segment=>segment.points)
+  ];
+  const xs=pts.map(([x])=>x),ys=pts.map(([,y])=>y-10);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const roomX=width-(width<680?110:125),roomY=height-(width<680?118:95);
+  const max=width<680?1.08:1.28;
+  const sx=roomX/Math.max(190,x1-x0), sy=roomY/Math.max(120,y1-y0);
+  const s=clamp(Math.min(sx,sy),scaleBounds()[0],max);
+  centerAt((x0+x1)/2,(y0+y1)/2,s,motion);
+}
+let suppressClick=0;
+const pointers=new Map();
+let grip=null;
+function pointerPosition(e){const box=map.getBoundingClientRect();return {x:e.clientX-box.left,y:e.clientY-box.top};}
+function gripState(){
+  const pts=[...pointers.values()], first=pts[0];
+  if(!first){grip=null;return;}
+  const second=pts[1], mid=second?{x:(first.x+second.x)/2,y:(first.y+second.y)/2}:first;
+  grip={mid,x:camera.x,y:camera.y,s:camera.s,d:second?Math.hypot(second.x-first.x,second.y-first.y):0};
+}
+map.addEventListener("pointerdown",e=>{
+  if(e.button!==0||e.target.closest(".map-controls, .legend, .day-card, .replay"))return;
+  cancelAnimationFrame(camera.frame);
+  pointers.set(e.pointerId,pointerPosition(e));gripState();
+});
+map.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId)||!grip)return;
+  pointers.set(e.pointerId,pointerPosition(e));
+  const pts=[...pointers.values()], [a,b]=pts;
+  const center=b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:a;
+  const dx=center.x-grip.mid.x,dy=center.y-grip.mid.y;
+  const dist=b?Math.hypot(a.x-b.x,a.y-b.y):0;
+  if(!map.classList.contains("dragging")&&Math.hypot(dx,dy)<7&&(!dist||Math.abs(dist-grip.d)<8))return;
+  map.classList.add("dragging");camera.mode="free";map.setPointerCapture(e.pointerId);
+  const s=(b&&grip.d>0)?clamp(grip.s*dist/grip.d,...scaleBounds()):grip.s;
+  applyView(limitView(center.x-(grip.mid.x-grip.x)*s/grip.s,center.y-(grip.mid.y-grip.y)*s/grip.s,s));
+});
+function release(e){
+  if(!pointers.delete(e.pointerId))return;
+  if(map.classList.contains("dragging"))suppressClick=performance.now()+210;
+  if(!pointers.size)map.classList.remove("dragging");
+  gripState();
+}
+map.addEventListener("pointerup",release);map.addEventListener("pointercancel",release);
+map.addEventListener("lostpointercapture",release);
+function zoom(ratio,x=map.clientWidth*.5,y=map.clientHeight*.48){
+  const s=clamp(camera.s*ratio,...scaleBounds());
+  camera.mode="free";
+  viewTo(x-(x-camera.x)*s/camera.s,y-(y-camera.y)*s/camera.s,s,false);
+}
+map.addEventListener("wheel",e=>{
+  if(e.target.closest(".legend,.replay"))return;
+  e.preventDefault();const p=pointerPosition(e);zoom(e.deltaY<0?1.11:.9,p.x,p.y);
+},{passive:false});
+$("zoomIn").onclick=()=>{zoom(1.27);sound();};
+$("zoomOut").onclick=()=>{zoom(.79);sound();};
+$("fit").onclick=()=>{if(camera.mode==="all")focusDay();else showMap();sound();};
+$("homeBtn").onclick=()=>{showMap();sound();};
+
+const replay={active:false,playing:false,position:0,time:null,frame:0};
+let activeGeometry=null;
+function displayedJourney(){
+  const plan=getPlan(),mode=modeAt(state.day);
+  if(activeGeometry?.plan!==plan||activeGeometry.mode!==mode){
+    activeGeometry={plan,mode,segments:journeyGeometry(plan,mode)};
+  }
+  return activeGeometry.segments;
+}
+function paintRoute(){
+  route.clearRect(0,0,W,H);
+  displayedJourney().forEach((leg,i)=>{
+    if(!leg.option)return;
+    const color=modeColors[leg.option.mode];
+    drawTrack(route,leg.points,"#fff7e0",8);
+    drawTrack(route,leg.points,color,4,leg.option.mode==="walk"?[4,6]:[]);
+    const fraction=clamp(replay.position-i,0,1);
+    if(!replay.active||fraction<=0)return;
+    const points=Array.from({length:19},(_,j)=>walkPath(leg.points,leg.lengths,fraction*j/18));
+    drawTrack(route,points,days[state.day].accent,5);
+  });
+}
+function positionTraveler(){
+  if(!replay.active)return;
+  const legs=getPlan().legs,i=Math.floor(replay.position);
+  const leg=displayedJourney()[i], place=places[legs[i][0]];
+  const [x,y]=leg?walkPath(leg.points,leg.lengths,replay.position-i):[place.x,place.y];
+  $("traveler").style.transform="translate("+x+"px,"+(y-25)+"px) translate(-50%,-50%) scale("+clamp(1/camera.s,.7,2.7)+")";
+}
+function replayUI(){
+  const legs=getPlan().legs,last=legs.length-1;
+  const stopIndex=Math.round(replay.position);
+  $("scrub").max=String(last||1);$("scrub").step=".01";$("scrub").value=String(replay.position);
+  $("scrub").disabled=last===0;
+  $("stepBack").disabled=replay.position<=0;
+  $("stepNext").disabled=replay.position>=last;
+  $("play").disabled=last===0;
+  $("replayName").textContent=(stopIndex+1)+"/"+legs.length+" · "+places[legs[stopIndex][0]].label;
+}
+function replayControl(){
+  $("play").setAttribute("aria-label",replay.playing?"暂停路线":"播放路线");
+  iconOn($("play"),replay.playing?"pause":"play");
+}
+function pauseReplay(){
+  replay.playing=false;replay.time=null;cancelAnimationFrame(replay.frame);replayControl();
+}
+function stopReplay(){
+  if(!replay.active)return;
+  pauseReplay();replay.active=false;replay.position=0;
+  $("replay").hidden=true;$("openDay").hidden=false;$("traveler").classList.remove("visible");
+}
+function moveReplay(position){
+  const previousStop=Math.round(replay.position);
+  replay.position=clamp(position,0,getPlan().legs.length-1);
+  replayUI();positionTraveler();paintRoute();
+  if(Math.round(replay.position)!==previousStop)updatePins();
+}
+function beginReplay(index=0){
+  closePanel();replay.active=true;pauseReplay();
+  $("replay").hidden=false;$("openDay").hidden=true;$("traveler").classList.add("visible");
+  focusDay();moveReplay(index);updatePins();$("play").focus({preventScroll:true});sound();
+}
+function animateReplay(t){
+  const previous=replay.time??t;replay.time=t;
+  moveReplay(replay.position+Math.min(65,t-previous)/(reduceMotion.matches?1050:1500));
+  if(replay.position>=getPlan().legs.length-1){pauseReplay();updatePins();sound("visit");return;}
+  replay.frame=requestAnimationFrame(animateReplay);
+}
+$("play").onclick=()=>{
+  if(replay.playing){pauseReplay();return;}
+  if(replay.position>=getPlan().legs.length-1)moveReplay(0);
+  replay.playing=true;replayControl();replay.frame=requestAnimationFrame(animateReplay);sound();
+};
+$("stepBack").onclick=()=>{pauseReplay();moveReplay(Math.ceil(replay.position)-1);updatePins();sound();};
+$("stepNext").onclick=()=>{pauseReplay();moveReplay(Math.floor(replay.position)+1);updatePins();sound();};
+$("scrub").oninput=e=>{pauseReplay();moveReplay(Number(e.target.value));updatePins();};
+$("exitReplay").onclick=()=>{stopReplay();updatePins();paintRoute();$("openDay").focus();};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&replay.playing)pauseReplay();});
+
+const panel=$("panel"), body=$("panelBody");
+let returnFocus=null;
+function openPanel(kicker,title,...nodes){
+  if(!panel.open)returnFocus=document.activeElement;
+  $("panelKicker").textContent=kicker;$("panelTitle").textContent=title;
+  body.replaceChildren(...nodes);
+  if(!panel.open)panel.showModal();
+  panel.scrollTop=0;
+}
+function closePanel(){if(panel.open)panel.close();}
+$("closePanel").onclick=closePanel;
+panel.addEventListener("close",()=>{if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
+panel.addEventListener("click",e=>{
+  if(e.target!==panel)return;
+  const box=panel.getBoundingClientRect();
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closePanel();
+});
+function button(label,click,{primary=false,symbol=null}={}){
+  const b=el("button","action"+(primary?" primary":""));b.type="button";
+  if(symbol)b.append(icon(symbol));b.append(el("span","",label));b.onclick=click;
+  return b;
+}
+function row(...contents){const result=el("div","actions");result.append(...contents);return result;}
+function link(label,url,style=""){const a=el("a",style,label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;}
+function sources(keys){
+  const group=el("div","source-links");
+  for(const key of keys){if(refs[key])group.append(link(...refs[key]));}
+  return group;
+}
+function field(text,control){const label=el("label","field");label.append(el("span","",text),control);return label;}
+function header(text){return el("h2","",text);}
+function textParagraph(text,style=""){return el("p",style,text);}
+function toast(text){
+  $("toast").textContent=text;$("toast").classList.add("show");
+  clearTimeout(toast.timer);toast.timer=setTimeout(()=>$("toast").classList.remove("show"),2200);
+}
+function currentTag(){const day=days[state.day];return day.date+" "+day.weekday+" · 双人预计 "+yuan(dayCost(state.day));}
+function focusStop(index,scroll){
+  const stops=body.querySelectorAll("[data-route-stop]");
+  for(const node of stops)node.classList.toggle("is-selected",Number(node.dataset.routeStop)===index);
+  const selected=body.querySelector('[data-route-stop="'+index+'"]');
+  if(!selected||!scroll)return;
+  selected.focus({preventScroll:true});
+  selected.scrollIntoView({block:"start",behavior:"instant"});
+}
+function pointIndexWithin(id,day,variant){
+  return days[day].plans[variant].legs.findIndex(([point])=>point===id);
+}
+function findStop(id){
+  const date=state.day, chosen=choiceAt(date);
+  const selectedIndex=pointIndexWithin(id,date,chosen);
+  if(selectedIndex>=0)return {date,variant:chosen,index:selectedIndex};
+  const ordered=[date,...days.map((_,i)=>i).filter(i=>i!==date).sort((a,b)=>Math.abs(a-date)-Math.abs(b-date))];
+  for(const date of ordered){
+    const chosen=choiceAt(date), d=days[date];
+    const candidates=[chosen,...d.plans.map((_,i)=>i).filter(i=>i!==chosen)];
+    for(const variant of candidates){
+      const index=pointIndexWithin(id,date,variant);
+      if(index>=0)return {date,variant,index};
+    }
+  }
+  return null;
+}
+function openPlace(id){
+  const target=findStop(id);
+  if(!target)return;
+  const {date,variant,index}=target;
+  if(date!==state.day)selectDay(date,{quiet:true});
+  if(variant!==choiceAt(date))setVariant(variant);
+  openDay(index);
+}
+function transportChoices(plan,selectedIndex){
+  const group=el("fieldset","choice transit-modes");
+  group.append(el("legend","","市内交通方式 · 两人费用"));
+  const day=state.day;
+  const legs=transportSegments(plan);
+  if(!legs.some(leg=>leg.options.some(option=>option.mode!=="walk"))){
+    const estimate=transportTotal(plan,"metro");
+    group.append(el("p","transit-summary",estimate.mins[1]?minutes(estimate.mins)+" · 全程步行 · ¥0":"留在房间 · ¥0 交通"));
+    return group;
+  }
+  const trainName=legs.some(leg=>leg.options.some(option=>option.mode==="metro"))?"地铁优先":"步行优先";
+  for(const [mode,name] of [["metro",trainName],["taxi","打车优先"]]){
+    const trip=transportTotal(plan,mode);
+    const choice=el("button","mode-choice");choice.type="button";
+    choice.dataset.mode=mode;
+    choice.setAttribute("aria-pressed",String(mode===modeAt(day)));
+    choice.append(el("b","",name),el("small","",minutes(trip.mins)+" · "+costs(trip.fee)));
+    choice.onclick=()=>{
+      if(modeAt(day)===mode)return;
+      state.modes[day]=mode;saveState();stopReplay();paintRoute();updateChrome();sound();
+      openDay(selectedIndex);
+      if(selectedIndex===null)body.querySelector('[data-mode="'+mode+'"]')?.focus({preventScroll:true});
+    };
+    group.append(choice);
+  }
+  return group;
+}
+function travelCard(segment,mode){
+  const active=preferredTransport(segment.options,mode), card=el("div","travel-leg");
+  const name=el("div","leg-heading");
+  name.append(el("strong","",places[segment.from].label+" → "+places[segment.to].label),navLink(segment.from,segment.to,active.mode));
+  card.append(name);
+  for(const option of segment.options){
+    const item=el("div","travel-option"+(option===active?" is-mode":""));
+    const info=el("div","");
+    info.append(el("b","",option.name),el("span","",minutes(option.mins)+" · "+costs(option.fee)));
+    item.append(info,textParagraph(option.detail));
+    card.append(item);
+  }
+  return card;
+}
+function openDay(selectedIndex=null){
+  pauseReplay();
+  const date=state.day, day=days[date], plan=getPlan(), mode=modeAt(date);
+  const options=el("fieldset","choice");
+  options.append(el("legend","","选择当天方案"));
+  for(const [i,variant] of day.plans.entries()){
+    const switcher=button(variant.name+" "+yuan(sum(estimate(date,variant))),()=>{
+      setVariant(i);openDay();
+    });
+    switcher.setAttribute("aria-pressed",String(i===choiceAt(date)));
+    options.append(switcher);
+  }
+  const timeline=el("ol","route-line focusable-route");
+  const segments=transportSegments(plan);
+  plan.legs.forEach(([id,time,title,description],index)=>{
+    const li=el("li");
+    li.tabIndex=-1;li.dataset.routeStop=String(index);
+    li.style.setProperty("--stop",categories[places[id].type][1]);
+    const label=el("header","stop-header");
+    label.append(el("span","",String(index+1).padStart(2,"0")+" · "+time+" · "+places[id].label),
+      el("h3","",title+(visited(date,choiceAt(date),index)?" ✓":"")));
+    li.append(label,textParagraph(description));
+    if(id==="home"&&plan.legs.findIndex(([point])=>point==="home")===index)li.append(textParagraph(places.home.detail,"meta"));
+    const segment=segments[index-1];
+    if(segment?.options.length)li.append(travelCard(segment,mode));
+    if(index===0&&segments[0]?.options.length){
+      const first=preferredTransport(segments[0].options,mode);
+      const next=row(el("span","meta","前往下一站"),navLink(segments[0].from,segments[0].to,first.mode));
+      next.classList.add("first-leg");li.append(next);
+    }
+    const marked=visited(date,choiceAt(date),index);
+    const controls=row(button(marked?"撤销到达":"标记已到达",()=>{
+      toggleVisit(index);openDay(index);
+    }),button("从这站回放",()=>beginReplay(index)));
+    controls.classList.add("stop-actions");li.append(controls);
+    timeline.append(li);
+  });
+  const actions=row(button("回放路线",()=>beginReplay(),{primary:true,symbol:"route"}),button("预算与记账",()=>openBudget(date),{symbol:"purse"}),button("已走足迹",openHistory));
+  const holiday=optionDays.find(item=>item.date===date);
+  if(holiday)actions.append(button(holiday.title,()=>openCard(holiday),{symbol:"heart"}));
+  const meal=el("div","callout");meal.append(el("h3","","这天怎么吃"),textParagraph(day.meal));
+  const memo=el("textarea");memo.rows=3;memo.maxLength=600;memo.placeholder="记一句今天最喜欢的事";
+  memo.value=typeof state.memos[date]==="string"?state.memos[date]:"";
+  memo.oninput=()=>{state.memos[date]=memo.value;saveState();};
+  openPanel(currentTag(),day.title,textParagraph(day.intro),options,transportChoices(plan,selectedIndex),
+    planMap(plan,mode),actions,header("当天停靠与通行"),
+    textParagraph("时间是单段估算，含通常步行、等车和换乘。打车按两人同乘一辆计，节日、拥堵和夜间可能有浮动。去民宿的导航落在南稍门 C 口，最后几分钟按住宿指引。","meta"),
+    timeline,meal,field("两人手记（保存在当前浏览器）",memo),
+    header("票务与交通来源"),sources([...new Set([...day.refs,"metroFare","taxiFare"])]));
+  if(selectedIndex!==null)focusStop(selectedIndex,true);
+}
+$("openDay").onclick=()=>{openDay();sound();};
+function makeId(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function toggleVisit(leg){
+  const day=state.day, plan=choiceAt(day);
+  const index=state.visits.findIndex(item=>item.day===day&&item.plan===plan&&item.leg===leg);
+  if(index>=0){state.visits.splice(index,1);toast("已撤销这站的到达记录");sound();}
+  else {state.visits.push({id:makeId(),day,plan,leg,time:Date.now()});toast("已标记到达，足迹里可以回看");sound("visit");}
+  saveState();updateChrome();
+}
+function formatMoment(value){
+  return new Intl.DateTimeFormat("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Shanghai"}).format(value);
+}
+function openHistory(){
+  const list=el("ul","ledger");
+  for(const v of [...state.visits].reverse()){
+    const leg=days[v.day].plans[v.plan].legs[v.leg], item=el("li");
+    const info=el("span","",places[leg[0]].label);
+    info.append(el("small","",days[v.day].date+" · "+leg[2]+" · "+formatMoment(v.time)));
+    const go=el("button","","回看");go.type="button";
+    go.onclick=()=>{selectDay(v.day,{close:true,quiet:true});setVariant(v.plan);beginReplay(v.leg);};
+    item.append(info,go);list.append(item);
+  }
+  openPanel("手动打卡","你们走过的地方",
+    textParagraph(list.children.length?"按到达顺序保存。点回看会打开记录当时的那条路线。":"还没有到达记录。点地图地点，选择「标记已到达」就能把这一站存下来。"),
+    list,row(button("回当天计划",openDay),button("查花费",()=>openBudget(state.day))));
+}
+function openCard(config){
+  const edit=el("textarea");edit.rows=4;edit.maxLength=160;edit.placeholder=config.example;
+  const key=days[config.date].date;
+  edit.value=typeof state.cards[key]==="string"?state.cards[key]:"";
+  edit.oninput=()=>{state.cards[key]=edit.value;saveState();};
+  const draw=()=> {
+    openPanel(key,config.line,el("div","card-open",edit.value.trim()||config.example),
+      row(button("返回编辑",()=>openCard(config)),button("回当天计划",openDay)));
+    sound("visit");
+  };
+  openPanel(key,config.title,field(config.hint,edit),textParagraph("文字只保存在当前浏览器，留空使用示例。","meta"),
+    row(button("亮出卡片",draw,{primary:true,symbol:"heart"}),button("回当天计划",openDay)));
+}
+
+let removedExpense=null;
+function numberField(value,placeholder=""){
+  const node=el("input");node.type="number";node.inputMode="decimal";node.min="0";node.step=".01";node.max="99999";node.placeholder=placeholder;
+  if(value!==null&&value!==undefined)node.value=String(value);
+  return node;
+}
+function stats(records){
+  const grid=el("div","stat-grid");
+  for(const [label,value] of records){const box=el("div");box.append(el("small","",label),el("b","",value));grid.append(box);}
+  return grid;
+}
+function openBudget(day){
+  const balance=2000-overall(), recorded=state.expenses.length>0;
+  const grid=stats([["计划合计",yuan(overall())],["已记实付",recorded?yuan(actual()):"—"],[balance>=0?"还可预留":"超计划上限",yuan(Math.abs(balance))]]);
+  const line=textParagraph("双人上限 ¥2,000。交通只统计西安当地的地铁、公交或打车，含站场接驳。住宿、高铁票和机票单列。交通估算按各段区间上限汇总。","meta");
+  const list=el("div");const heading=el("div","table-row meta");
+  heading.append(el("span","","日期 · 当前路线"),el("b","","预计"),el("b","","实付"));list.append(heading);
+  days.forEach((d,i)=>{
+    const r=el("div","table-row"), b=el("button","",d.date+" · "+getPlan(i).name);
+    b.type="button";b.setAttribute("aria-label","查看 "+d.date+" 费用");b.onclick=()=>openBudget(i);
+    const cash=state.expenses.some(item=>item.day===i)?yuan(actual(i)):"—";
+    r.append(b,el("b","",yuan(dayCost(i))),el("b","",cash));list.append(r);
+  });
+  const toggle=el("details","callout");toggle.append(el("summary","","调整汉服妆造估算"));
+  const hanfu=numberField(state.hanfu,"300");
+  const apply=button("保存估算",()=>{
+    if(!hanfu.reportValidity())return;
+    state.hanfu=hanfu.value===""?null:Number(hanfu.value);
+    saveState();updateChrome();openBudget(day);
+  },{primary:true});
+  toggle.append(field("汉服与妆造实价，元",hanfu),row(apply));
+  const splitParts=el("p","meta",getBudget(day).map((value,i)=>budgetLabels[i]+" "+yuan(value)).join("  ·  "));
+  const ledger=el("ul","ledger");
+  for(const exp of state.expenses.filter(item=>item.day===day)){
+    const item=el("li"), title=el("span","",exp.title), remove=el("button","","删除");
+    title.append(el("small","",exp.category));
+    remove.type="button";remove.setAttribute("aria-label","删除 "+exp.title);
+    remove.onclick=()=>{
+      removedExpense=exp;state.expenses=state.expenses.filter(item=>item.id!==exp.id);
+      saveState();openBudget(day);
+    };
+    item.append(title,el("strong","",yuan(exp.amount)),remove);ledger.append(item);
+  }
+  const form=el("form"), name=el("input"), amount=numberField(null,"例如 38"), cat=el("select");
+  name.required=true;name.maxLength=70;name.placeholder="例如两碗酸汤水饺";
+  amount.required=true;amount.min=".01";
+  for(const label of [...budgetLabels,"其他"]){const option=el("option","",label);option.value=label;cat.append(option);}
+  const fields=el("div","quick-fields");fields.append(field("金额，元",amount),field("类别",cat));
+  const submit=el("button","action primary","记一笔");submit.type="submit";
+  form.append(field("花费名称",name),fields,row(submit));
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const title=name.value.trim();
+    if(!title){name.setCustomValidity("请填写花费名称");name.reportValidity();return;}
+    state.expenses.push({id:makeId(),day,title,category:cat.value,amount:Number(amount.value)});
+    saveState();openBudget(day);sound("visit");
+  };
+  name.oninput=()=>name.setCustomValidity("");
+  const undo=(removedExpense?.day===day)?[row(button("撤销删除",()=>{
+    state.expenses.push(removedExpense);removedExpense=null;saveState();openBudget(day);
+  }))]:[];
+  openPanel("双人旅行账本","预算与花费",grid,line,list,toggle,
+    header(days[day].date+" · 预计 "+yuan(dayCost(day))),splitParts,
+    ...(ledger.children.length?[ledger]:[textParagraph("这天还没有实付记录。","meta")]),...undo,form);
+}
+$("moneyBtn").onclick=()=>{openBudget(state.day);sound();};
+$("helpBtn").onclick=()=>{
+  openPanel("地图玩法","点开这趟旅行",
+    textParagraph("底部切换日期，地图亮色描出当天路线。点地点直接定位到当天行程里的那一站。拖动浏览，双指或右侧按钮可以缩放。"),
+    textParagraph("打开当天计划能换方案和交通方式，单独查看手绘路线。回放可播放、暂停、逐站前后走或拖动进度。到达记录和实付记账保存在当前浏览器。"),
+    textParagraph("地图是手绘示意，实际乘车和步行请看高德的实时路线。点击右上角的小喇叭可开关提示音。"),
+    row(button("打开当天计划",openDay),button("已走足迹",openHistory),button("查看全图",()=>{closePanel();showMap();})));
+  sound();
+};
+
+let layoutWidth=map.clientWidth;
+const resizeObserver=new ResizeObserver(()=>{
+  const changed=Math.abs(layoutWidth-map.clientWidth)>1;
+  layoutWidth=map.clientWidth;
+  if(camera.mode==="all")showMap(false);
+  else if(camera.mode==="day"||changed)focusDay(false);
+  else applyView(limitView(camera.x,camera.y,camera.s));
+});
+resizeObserver.observe(map);
+if(map.clientWidth<680){
+  if(state.day===0&&!location.hash){
+    camera.mode="free";centerAt(616,412,.84,false);
+  }else focusDay(false);
+}else showMap(false);
+updateChrome();paintRoute();
+</script>
+</body>
+</html>
